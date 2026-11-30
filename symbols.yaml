@@ -1,34 +1,34 @@
 # Generated weekly by screening.py -- do not hand-edit, it is overwritten every run.
 # Contributes ONLY the `symbols` list to the trading cycle; every risk parameter, threshold, and provider setting stays in config.yaml.
-generated_at: '2026-11-23T06:02:18.090921+00:00'
+generated_at: '2026-11-30T06:01:59.578096+00:00'
 symbols:
 - symbol: AAPL
   asset_class: equity
 - symbol: MSFT
   asset_class: equity
-- symbol: GOOGL
-  asset_class: equity
 - symbol: NVDA
   asset_class: equity
-- symbol: AMZN
+- symbol: GOOGL
   asset_class: equity
-- symbol: AVGO
+- symbol: AMZN
   asset_class: equity
 - symbol: META
   asset_class: equity
 - symbol: TSLA
   asset_class: equity
+- symbol: AVGO
+  asset_class: equity
 - symbol: LLY
   asset_class: equity
 - symbol: WMT
   asset_class: equity
-- symbol: AMD
-  asset_class: equity
 - symbol: MU
   asset_class: equity
-- symbol: XOM
+- symbol: AMD
   asset_class: equity
 - symbol: JNJ
+  asset_class: equity
+- symbol: XOM
   asset_class: equity
 - symbol: ABBV
   asset_class: equity
@@ -36,13 +36,13 @@ symbols:
   asset_class: equity
 - symbol: KO
   asset_class: equity
+- symbol: PLTR
+  asset_class: equity
 - symbol: CVX
   asset_class: equity
 - symbol: PG
   asset_class: equity
 - symbol: CSCO
-  asset_class: equity
-- symbol: PLTR
   asset_class: equity
 - symbol: HD
   asset_class: equity
@@ -54,492 +54,492 @@ symbols:
   asset_class: equity
 - symbol: UNH
   asset_class: equity
-- symbol: PM
+- symbol: INTC
   asset_class: equity
 - symbol: PANW
   asset_class: equity
-- symbol: INTC
+- symbol: PM
   asset_class: equity
 scores:
   equity:
     AAPL:
-      score: 0.801
+      score: 0.7625
     MSFT:
-      score: 0.8356
-    GOOGL:
-      score: 0.8356
+      score: 0.7075
     NVDA:
-      score: 0.9981
+      score: 0.7664
+    GOOGL:
+      score: 0.7384
     AMZN:
-      score: 0.9069
-    AVGO:
-      score: 0.9805
+      score: 0.955
     META:
-      score: 0.8988
+      score: 0.906
     TSLA:
-      score: 0.9416
+      score: 0.9692
+    AVGO:
+      score: 0.934
     LLY:
-      score: 0.324
+      score: 0.3497
     WMT:
-      score: 0.7558
-    AMD:
-      score: 0.9881
+      score: 0.7533
     MU:
-      score: 0.9848
-    XOM:
-      score: 0.6314
+      score: 0.9905
+    AMD:
+      score: 0.9554
     JNJ:
-      score: 0.6418
+      score: 0.587
+    XOM:
+      score: 0.78
     ABBV:
-      score: 0.5734
+      score: 0.6668
     COST:
-      score: 0.4185
+      score: 0.49
     KO:
-      score: 0.6808
-    CVX:
-      score: 0.6081
-    PG:
-      score: 0.61
-    CSCO:
-      score: 0.8855
+      score: 0.6099
     PLTR:
-      score: 0.9264
+      score: 0.9538
+    CVX:
+      score: 0.6589
+    PG:
+      score: 0.5682
+    CSCO:
+      score: 0.8845
     HD:
-      score: 0.534
+      score: 0.5188
     MRK:
-      score: 0.6247
+      score: 0.6828
     GE:
-      score: 0.628
+      score: 0.6175
     ORCL:
-      score: 0.9539
+      score: 0.9156
     UNH:
-      score: 0.7658
-    PM:
-      score: 0.6185
-    PANW:
-      score: 0.8299
+      score: 0.6903
     INTC:
-      score: 0.9653
+      score: 0.9782
+    PANW:
+      score: 0.8458
+    PM:
+      score: 0.7378
 pool:
 - AAPL
 - MSFT
-- GOOGL
 - NVDA
+- GOOGL
 - AMZN
-- AVGO
 - META
 - TSLA
+- AVGO
 - LLY
 - WMT
-- AMD
 - MU
-- XOM
+- AMD
 - JNJ
+- XOM
 - ABBV
 - COST
 - KO
+- PLTR
 - CVX
 - PG
 - CSCO
-- PLTR
 - HD
 - MRK
 - GE
 - ORCL
 - UNH
-- PM
-- PANW
 - INTC
+- PANW
+- PM
 - RTX
-- TMO
 - TXN
-- AMAT
-- AMGN
-- CRWD
 - CAT
+- AMGN
+- AMAT
+- TMO
 - NFLX
 - LIN
 - LRCX
 - IBM
+- CRWD
 - ANET
 - GILD
 - DIS
-- MCD
-- VZ
-- PEP
-- GEV
-- ABT
 - DELL
+- MCD
+- PEP
+- VZ
+- GEV
+- QCOM
+- ABT
+- APH
+- KLAC
 - WELL
 - TMUS
 - NEE
-- APH
 - UNP
-- ADI
-- KLAC
 - DE
-- COP
-- QCOM
+- ADI
+- CRM
 - PFE
+- COP
 - DHR
 - TJX
 - T
-- CRM
 - ISRG
 - ACN
 - LMT
-- VRTX
 - UBER
-- MDT
-- MO
+- VRTX
 - LOW
 - BA
-- MCK
-- ETN
-- BMY
-- ADP
-- SYK
-- SBUX
-- PLD
 - APP
+- MO
+- SYK
+- ETN
 - MRVL
-- PH
-- SO
-- BKNG
+- ADP
+- BMY
+- MCK
+- SBUX
+- MDT
+- PLD
 - STX
+- PH
+- BKNG
+- NEM
+- SO
+- WDC
 - MAR
 - CVS
-- DUK
 - ABNB
-- MPC
 - HCA
-- NEM
-- WDC
-- EQIX
-- WM
+- DUK
 - REGN
-- PSX
-- VLO
-- GD
-- MMM
 - FTNT
-- NOW
-- CSX
-- UPS
+- MMM
+- GD
+- WM
+- MPC
+- EQIX
 - SNDK
+- NOW
+- UPS
+- CSX
+- PSX
 - CMCSA
+- MRNA
+- VLO
+- ADBE
 - CTAS
 - WAT
+- GLW
 - MSI
-- MNST
+- EMR
+- TT
+- SHW
+- PWR
+- ECL
+- HWM
+- MDLZ
 - AMT
 - ELV
-- ADBE
-- TT
-- PWR
-- MDLZ
-- CEG
-- HWM
-- EMR
-- ECL
-- SHW
-- GLW
-- WMB
 - RCL
-- HLT
-- MRNA
-- CL
-- JCI
-- ITW
+- WMB
+- CEG
 - CDNS
-- EOG
+- MNST
+- JCI
+- HLT
+- ITW
 - SNPS
 - NOC
-- RSG
+- CL
 - TGT
 - ORLY
+- RSG
+- EOG
 - SPG
-- INTU
-- CI
-- FDX
-- CVNA
 - NSC
-- ROST
-- AEP
 - SLB
-- KMI
-- HON
 - DASH
-- GM
-- APD
+- FDX
 - FCX
-- KMB
-- COR
+- HON
+- GM
+- CI
+- INTU
+- ROST
+- KMI
+- APD
+- AEP
 - VRT
+- COR
 - GWW
-- CAH
-- DLR
-- TDG
+- KMB
 - BSX
-- PSA
-- URI
-- TRGP
-- NXPI
+- CAH
 - CRH
-- EW
-- D
-- FAST
-- BDX
+- URI
+- TDG
+- NXPI
+- DLR
+- PSA
 - TEL
-- DDOG
 - MPWR
+- FAST
+- EW
+- TRGP
+- DDOG
+- D
+- BDX
 - CMI
-- O
-- HPE
-- NUE
-- OXY
 - PCAR
+- NUE
+- O
 - IDXX
-- OKE
+- HPE
 - DAL
-- AZO
+- NKE
 - GRMN
+- OKE
+- AZO
+- OXY
+- HONA
 - AME
 - ADSK
 - XEL
-- EBAY
-- ETR
 - SRE
-- KDP
+- ETR
 - FANG
-- NKE
 - VMRK
 - A
-- HONA
-- DVN
-- EXC
-- HUM
 - FERG
-- LHX
-- VTR
-- ROP
-- VYLR
+- CVNA
+- KDP
+- EBAY
 - WAB
-- CMG
+- LHX
 - F
-- KEYS
-- BKR
-- ED
-- YUM
-- VEEV
+- DVN
+- HUM
+- EXC
 - BE
-- WDAY
+- ROP
+- KEYS
+- CMG
+- BKR
+- VYLR
+- VTR
 - LITE
-- LYV
+- YUM
 - CARR
-- IQV
-- KR
-- PAYX
+- ED
+- COHR
+- VEEV
+- WDAY
 - ROK
 - TTWO
-- VST
+- LYV
+- PAYX
 - DHI
-- WEC
+- VST
+- IQV
 - SYY
-- BIIB
-- COHR
-- PEG
+- KR
+- EL
 - CBRE
 - FIX
-- GEHC
-- EL
-- CCL
-- FOXA
+- WEC
+- BIIB
 - MLM
-- HSY
-- CCI
+- GEHC
 - VMC
-- ODFL
-- OKTA
+- CCL
+- PEG
+- FOXA
+- HSY
 - CIEN
-- MTD
-- RMD
+- OKTA
+- ODFL
+- CCI
 - UAL
-- EXR
-- ZTS
 - TER
-- ADM
-- CNC
-- SKYD
-- AEE
+- RMD
 - NTAP
 - P
-- EQT
-- IRM
-- PCG
+- EXR
+- ZTS
+- MTD
+- SKYD
 - MCHP
 - IR
-- KHC
-- LH
-- AWK
+- CNC
+- EQT
+- ADM
+- AEE
+- PCG
 - DXCM
 - STLD
+- KHC
 - ILMN
-- OTIS
+- IRM
 - CPRT
 - DG
-- ATO
-- DGX
-- VLTO
-- DTE
-- EXPE
+- AWK
+- OTIS
+- LH
 - TDY
+- AXON
+- ATO
+- EXPE
+- VLTO
+- HPQ
+- DGX
 - VRSN
-- FE
-- WST
-- ES
-- VICI
 - TWLO
-- EME
-- ULTA
-- CHD
-- PPL
+- DTE
 - CTSH
-- VRSK
-- CNP
+- EME
+- FE
+- VICI
 - DLTR
 - PPG
-- DOV
-- CASY
 - DRI
+- DOV
+- ES
+- ULTA
 - HAL
-- HPQ
-- EXPD
-- STE
-- WSM
+- CNP
+- PPL
+- CHD
+- CASY
+- VRSK
 - ECHO
-- FLEX
 - LVS
-- STZ
-- EIX
-- AXON
 - 'ON'
+- FLEX
+- EXPD
+- WST
+- STE
+- OMC
 - TPR
 - INCY
-- JBL
-- OMC
+- WSM
 - PHM
-- VTRS
-- TSN
-- CMS
-- XYL
+- EIX
+- JBL
+- STZ
 - RL
 - Q
+- VTRS
 - LUV
 - HUBB
-- NI
-- PTC
-- DOW
-- PKG
-- EFX
-- BBY
-- BR
-- JBHT
-- CDW
-- EVRG
-- IFF
-- TSCO
 - SW
+- CMS
+- PKG
+- CDW
+- XYL
+- DOW
+- BBY
+- TSN
+- EFX
+- NI
+- JBHT
+- PTC
+- IFF
+- BR
 - AMCR
-- DD
-- LEN
 - ZBH
-- GIS
-- FTV
-- EXE
-- LNT
-- TPL
-- NRG
-- SBAC
-- ROL
-- LYB
-- SNA
-- J
-- FDXF
-- BG
+- DD
+- TSCO
+- EVRG
+- LEN
 - SWKS
-- ESS
-- GEN
+- EXE
+- NRG
+- FTV
+- GIS
+- LNT
+- SNA
+- LYB
+- SBAC
 - FFIV
-- NDSN
-- CF
-- KIM
-- BALL
-- HST
-- RDDT
-- GPC
-- RVTY
-- IEX
-- TYL
+- ROL
+- TPL
 - IP
-- MAS
-- SWK
-- HAS
-- CHRW
-- ALLE
-- APA
-- INVH
-- CRL
-- LDOS
-- FICO
-- FSLR
+- RDDT
+- FDXF
+- GEN
+- ESS
+- NDSN
 - CHTR
+- BG
+- CF
+- BALL
+- KIM
+- HST
+- GPC
+- CHRW
+- J
+- RVTY
+- MAS
+- TYL
+- IEX
+- SWK
+- ALLE
+- CRL
+- FSLR
+- LDOS
+- INVH
 - NVR
-- SOLV
-- SJM
 - SMCI
 - ZBRA
+- APA
+- HAS
+- FICO
 - WY
-- BF-B
+- SOLV
 - AVY
+- DOC
+- NWSA
+- CSGP
+- TKO
 - TXT
 - REG
-- NWSA
-- DOC
 - BAX
 - MAA
-- HRL
-- TKO
-- MKC
+- SJM
 - CLX
+- BF-B
+- MKC
 - AKAM
-- PNW
-- GDDY
-- CSGP
-- LULU
-- TRMB
-- DPZ
-- LII
-- TECH
 - GNRC
-- UDR
-- COO
+- TRMB
+- LULU
+- HRL
+- GDDY
+- PNW
 - HII
+- LII
+- COO
+- DPZ
 - IT
 - PNR
 - ALGN
-- AES
+- UDR
 - DECK
+- TECH
 - UHS
+- AES
 - DVA
 - BXP
 - CPT
+- HSIC
 - FRT
 - ALB
 - PODD
-- HSIC
-- AOS
 - WYNN
+- AOS
 - MGM
 - NCLH
 - APTV
