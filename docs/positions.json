@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T02:35:08.002250+00:00",
+  "generated_at": "2026-12-03T02:50:27.958780+00:00",
   "is_live": true,
   "positions": [
     {
@@ -17,7 +17,7 @@
       "return_1m_pct": -0.9139953484042618,
       "return_6m_pct": 33.56374886198032,
       "return_1y_pct": 31.374782692746805,
-      "return_3y_pct": 120.50362055008095,
+      "return_3y_pct": 120.50359462728628,
       "return_6y_pct": 242.0015686586273
     },
     {
@@ -34,9 +34,9 @@
       "return_1w_pct": 1.316607900383926,
       "return_1m_pct": 0.09014433227580998,
       "return_6m_pct": 31.100474777522138,
-      "return_1y_pct": 35.65218310045169,
-      "return_3y_pct": 146.38733506444325,
-      "return_6y_pct": 937.6665128082632
+      "return_1y_pct": 35.6521990252955,
+      "return_3y_pct": 146.3873087963666,
+      "return_6y_pct": 937.666163371752
     },
     {
       "symbol": "PG",
@@ -61,18 +61,18 @@
       "asset_class": "equity",
       "qty": 0.114992526,
       "avg_entry_price": 416.114,
-      "current_price": 424.4599914550781,
-      "unrealized_pnl_usd": 0.9597266393938518,
-      "unrealized_pnl_pct": 2.0056983074537627,
+      "current_price": 424.5899963378906,
+      "unrealized_pnl_usd": 0.9746762292607952,
+      "unrealized_pnl_pct": 2.0369409195294175,
       "stop_loss_price": 376.4,
       "take_profit_price": 492.8,
       "opened_at": "2026-11-30T14:31:02.883671+00:00",
-      "return_1w_pct": 10.341062581028115,
-      "return_1m_pct": 6.165427089619446,
-      "return_6m_pct": 0.16991580622467417,
-      "return_1y_pct": -1.3205056493062584,
-      "return_3y_pct": 77.7247365074911,
-      "return_6y_pct": 123.86342319365356
+      "return_1w_pct": 11.693055184038315,
+      "return_1m_pct": 5.143377900292112,
+      "return_6m_pct": 0.21005053226774706,
+      "return_1y_pct": -1.0833086390541924,
+      "return_3y_pct": 77.77917057432349,
+      "return_6y_pct": 114.66344981833868
     },
     {
       "symbol": "TTWO",
