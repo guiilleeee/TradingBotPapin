@@ -1,14 +1,6 @@
 {
-  "generated_at": "2026-12-04T15:49:19.253156+00:00",
+  "generated_at": "2026-12-04T18:33:59.044812+00:00",
   "runs": [
-    {
-      "job": "cycle",
-      "started_at": "2026-11-14T18:30:25+00:00",
-      "finished_at": "2026-11-14T18:32:21.010663+00:00",
-      "status": "ok",
-      "stage": "cycle",
-      "error": ""
-    },
     {
       "job": "cycle",
       "started_at": "2026-11-15T02:00:04+00:00",
@@ -477,6 +469,14 @@
       "job": "cycle",
       "started_at": "2026-12-04T15:45:25+00:00",
       "finished_at": "2026-12-04T15:49:19.252002+00:00",
+      "status": "ok",
+      "stage": "cycle",
+      "error": ""
+    },
+    {
+      "job": "cycle",
+      "started_at": "2026-12-04T18:30:15+00:00",
+      "finished_at": "2026-12-04T18:33:59.043970+00:00",
       "status": "ok",
       "stage": "cycle",
       "error": ""
