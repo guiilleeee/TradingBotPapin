@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T18:20:19.166750+00:00",
+  "generated_at": "2026-12-05T18:32:32.865015+00:00",
   "is_live": true,
   "positions": [
     {
@@ -16,9 +16,9 @@
       "return_1w_pct": -0.7982791047229321,
       "return_1m_pct": -1.7908621984767836,
       "return_6m_pct": 29.12094159472829,
-      "return_1y_pct": 30.39038890469299,
+      "return_1y_pct": 30.390370985534297,
       "return_3y_pct": 121.29462843601786,
-      "return_6y_pct": 237.81261460132092
+      "return_6y_pct": 237.81270480819202
     },
     {
       "symbol": "LLY",
@@ -35,8 +35,8 @@
       "return_1m_pct": 0.5506505980730658,
       "return_6m_pct": 26.199057973232897,
       "return_1y_pct": 41.22233541521414,
-      "return_3y_pct": 147.01065486620357,
-      "return_6y_pct": 916.984878144248
+      "return_3y_pct": 147.0106287156993,
+      "return_6y_pct": 916.9845456846682
     },
     {
       "symbol": "PG",
@@ -46,13 +46,13 @@
       "current_price": 175.8800048828125,
       "unrealized_pnl_usd": 1.4134433496320753,
       "unrealized_pnl_pct": 2.969418811070046,
-      "stop_loss_price": 161.5,
-      "take_profit_price": 180.5,
-      "opened_at": "2026-11-20T14:31:36.829188+00:00",
+      "stop_loss_price": null,
+      "take_profit_price": null,
+      "opened_at": null,
       "return_1w_pct": 1.747081026146935,
       "return_1m_pct": 5.115943810596968,
       "return_6m_pct": 21.71828429232101,
-      "return_1y_pct": 24.508128775409112,
+      "return_1y_pct": 24.508142224689866,
       "return_3y_pct": 29.72975649823686,
       "return_6y_pct": 49.19869498555774
     },
