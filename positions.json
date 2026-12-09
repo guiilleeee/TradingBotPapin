@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T01:20:09.135787+00:00",
+  "generated_at": "2026-12-09T01:35:06.467785+00:00",
   "is_live": true,
   "positions": [
     {
@@ -16,27 +16,27 @@
       "return_1w_pct": -0.5943012538835002,
       "return_1m_pct": -0.6659580713552549,
       "return_6m_pct": 31.44712882443168,
-      "return_1y_pct": 31.82521967797478,
-      "return_3y_pct": 114.17926764920598,
-      "return_6y_pct": 236.31726501983542
+      "return_1y_pct": 31.825228841521746,
+      "return_3y_pct": 114.179195081643,
+      "return_6y_pct": 236.317205376102
     },
     {
       "symbol": "LLY",
       "asset_class": "equity",
       "qty": 0.039967907,
       "avg_entry_price": 1418.388,
-      "current_price": 1428.5400390625,
-      "unrealized_pnl_usd": 0.4057557531103704,
-      "unrealized_pnl_pct": 0.7157448499634844,
+      "current_price": 1424.0999755859375,
+      "unrealized_pnl_usd": 0.2282957090050237,
+      "unrealized_pnl_pct": 0.40270896157734715,
       "stop_loss_price": 1343.0,
       "take_profit_price": 1568.0,
       "opened_at": "2026-12-02T15:48:01.241227+00:00",
-      "return_1w_pct": 2.4542496766623234,
-      "return_1m_pct": 5.633214824755961,
-      "return_6m_pct": 24.64197358347644,
-      "return_1y_pct": 42.25173485767382,
-      "return_3y_pct": 143.6841775929706,
-      "return_6y_pct": 914.3689848877433
+      "return_1w_pct": 3.4249884662016283,
+      "return_1m_pct": 5.304894885356104,
+      "return_6m_pct": 24.73978211700869,
+      "return_1y_pct": 43.617784203889954,
+      "return_3y_pct": 142.926804991626,
+      "return_6y_pct": 855.5349880273778
     },
     {
       "symbol": "META",
@@ -54,25 +54,25 @@
       "return_6m_pct": 11.330371954191687,
       "return_1y_pct": -3.060963727401589,
       "return_3y_pct": 97.39480479461695,
-      "return_6y_pct": 131.7682306821667
+      "return_6y_pct": 131.7683314690495
     },
     {
       "symbol": "TTWO",
       "asset_class": "equity",
       "qty": 0.152803057,
       "avg_entry_price": 219.76,
-      "current_price": 232.02999877929688,
-      "unrealized_pnl_usd": 1.8748933228628322,
-      "unrealized_pnl_pct": 5.5833631139865725,
+      "current_price": 237.24000549316406,
+      "unrealized_pnl_usd": 2.670998275732263,
+      "unrealized_pnl_pct": 7.954134279743386,
       "stop_loss_price": 197.5,
       "take_profit_price": 255.0,
       "opened_at": "2026-11-18T18:34:03.848094+00:00",
-      "return_1w_pct": -2.3483867752709386,
-      "return_1m_pct": 7.9862261144235225,
-      "return_6m_pct": 9.164900234226536,
-      "return_1y_pct": -6.394225347465543,
-      "return_3y_pct": 49.38835168540252,
-      "return_6y_pct": 26.377990776577587
+      "return_1w_pct": -1.4702189982888192,
+      "return_1m_pct": 10.41095121902722,
+      "return_6m_pct": 11.879274736561918,
+      "return_1y_pct": -4.060172005700203,
+      "return_3y_pct": 52.742721031388776,
+      "return_6y_pct": 29.159415806338316
     }
   ]
 }
