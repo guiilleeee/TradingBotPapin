@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T06:50:08.198987+00:00",
+  "generated_at": "2026-12-11T07:05:28.377262+00:00",
   "is_live": true,
   "positions": [
     {
@@ -15,10 +15,10 @@
       "opened_at": "2026-11-25T15:48:22.020145+00:00",
       "return_1w_pct": 2.60504281596885,
       "return_1m_pct": -0.2892259216538684,
-      "return_6m_pct": 32.10747686824025,
+      "return_6m_pct": 32.10746778066715,
       "return_1y_pct": 34.03069575514248,
       "return_3y_pct": 114.08475605623352,
-      "return_6y_pct": 244.90640986486997
+      "return_6y_pct": 244.90647180837274
     },
     {
       "symbol": "LLY",
@@ -34,9 +34,9 @@
       "return_1w_pct": -1.507600664240849,
       "return_1m_pct": -4.234301991501399,
       "return_6m_pct": 18.317596486888977,
-      "return_1y_pct": 38.70910489554742,
-      "return_3y_pct": 139.30077260269064,
-      "return_6y_pct": 807.5050824343407
+      "return_1y_pct": 38.70911346742194,
+      "return_3y_pct": 139.30074709013326,
+      "return_6y_pct": 807.5049907059158
     },
     {
       "symbol": "META",
@@ -54,25 +54,25 @@
       "return_6m_pct": 14.430060418216417,
       "return_1y_pct": 0.21728152049211857,
       "return_3y_pct": 101.53687493949887,
-      "return_6y_pct": 139.64883388200926
+      "return_6y_pct": 139.64875290725502
     },
     {
       "symbol": "TTWO",
       "asset_class": "equity",
       "qty": 0.152803057,
       "avg_entry_price": 219.76,
-      "current_price": 225.8000030517578,
-      "unrealized_pnl_usd": 0.9229309305979243,
-      "unrealized_pnl_pct": 2.7484542463404704,
+      "current_price": 227.5760955810547,
+      "unrealized_pnl_usd": 1.1943232985893488,
+      "unrealized_pnl_pct": 3.5566507012444015,
       "stop_loss_price": 197.5,
       "take_profit_price": 255.0,
       "opened_at": "2026-11-18T18:34:03.848094+00:00",
-      "return_1w_pct": -1.4834179501547529,
-      "return_1m_pct": 0.5163833979972887,
-      "return_6m_pct": 6.469257403926587,
-      "return_1y_pct": -8.218844349872455,
-      "return_3y_pct": 48.00734574280179,
-      "return_6y_pct": 18.710895894887724
+      "return_1w_pct": -0.7085084593409507,
+      "return_1m_pct": 1.3070228807797735,
+      "return_6m_pct": 7.306720867696126,
+      "return_1y_pct": -7.4969142228694885,
+      "return_3y_pct": 49.171538557248276,
+      "return_6y_pct": 19.644649360323776
     }
   ]
 }
