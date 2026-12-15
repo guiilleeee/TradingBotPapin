@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T15:30:24.077914+00:00",
+  "generated_at": "2026-12-15T15:47:02.895503+00:00",
   "benchmark_symbol": "SPY",
   "legacy_benchmark_symbol": "QQQ",
   "first_live_trade_at": "2026-09-30T14:47:27.954039+00:00",
@@ -4019,6 +4019,13 @@
       "benchmark_price": 695.3699951171875,
       "bot_pct": -5.559544568673724,
       "benchmark_pct": -9.441702431534061
+    },
+    {
+      "t": "2026-12-15T15:45:55.289552+00:00",
+      "equity": 276.33,
+      "benchmark_price": 695.030029296875,
+      "bot_pct": -5.518514719458423,
+      "benchmark_pct": -9.485976308944865
     }
   ]
 }
