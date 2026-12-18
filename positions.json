@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T21:05:08.908114+00:00",
+  "generated_at": "2026-12-18T21:20:18.595680+00:00",
   "is_live": true,
   "positions": [
     {
@@ -16,27 +16,27 @@
       "return_1w_pct": -1.9292885945090377,
       "return_1m_pct": -0.29369473417345526,
       "return_6m_pct": 33.47650225594969,
-      "return_1y_pct": 31.812563794258185,
+      "return_1y_pct": 31.81257309098049,
       "return_3y_pct": 105.13423306461989,
-      "return_6y_pct": 241.71683394374543
+      "return_6y_pct": 241.71686518431943
     },
     {
       "symbol": "LLY",
       "asset_class": "equity",
       "qty": 0.039967907,
       "avg_entry_price": 1418.388,
-      "current_price": 1315.8759765625,
-      "unrealized_pnl_usd": -4.097191019131817,
-      "unrealized_pnl_pct": -7.227361161931711,
+      "current_price": 1315.0,
+      "unrealized_pnl_usd": -4.132201968915997,
+      "unrealized_pnl_pct": -7.289119761306495,
       "stop_loss_price": 1343.0,
       "take_profit_price": 1568.0,
       "opened_at": "2026-12-02T15:48:01.241227+00:00",
-      "return_1w_pct": -4.290182958083532,
-      "return_1m_pct": -4.83630616073043,
-      "return_6m_pct": 20.098033426644378,
-      "return_1y_pct": 25.259034770484547,
-      "return_3y_pct": 131.5269928709748,
-      "return_6y_pct": 713.893330703322
+      "return_1w_pct": -4.353896832356774,
+      "return_1m_pct": -4.899656481648885,
+      "return_6m_pct": 20.01808435518333,
+      "return_1y_pct": 25.17565002856763,
+      "return_3y_pct": 131.37289056423197,
+      "return_6y_pct": 713.3515231965586
     },
     {
       "symbol": "META",
@@ -53,8 +53,8 @@
       "return_1m_pct": 15.676149255340576,
       "return_6m_pct": 23.62139205565985,
       "return_1y_pct": 7.583745072972126,
-      "return_3y_pct": 105.45539174216097,
-      "return_6y_pct": 160.43179496092336
+      "return_3y_pct": 105.45542790435091,
+      "return_6y_pct": 160.43182401302946
     },
     {
       "symbol": "TTWO",
