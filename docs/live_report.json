@@ -1,106 +1,40 @@
 {
-  "generated_at": "2026-12-14T07:00:23.523887+00:00",
+  "generated_at": "2026-12-21T07:00:12.364791+00:00",
   "mode": "live",
   "fills_read": 37,
   "open_lots": 6,
   "min_meaningful_sample": 30,
   "week": {
-    "start": "2026-12-07T07:00:23.523887+00:00",
+    "start": "2026-12-14T07:00:12.364791+00:00",
     "summary": {
-      "total_closed_trades": 2,
-      "wins": 1,
-      "losses": 1,
+      "total_closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
       "breakeven": 0,
-      "win_rate_pct": 50.0,
-      "avg_win_usd": 1.8927637990320005,
-      "avg_loss_usd": -6.278361934547995,
-      "risk_reward_ratio": 0.30147414544814205,
-      "total_realized_pnl_usd": -4.385598135515995,
-      "avg_r_multiple": -0.32254239427722475,
-      "avg_holding_days": 12.0
+      "win_rate_pct": null,
+      "avg_win_usd": null,
+      "avg_loss_usd": null,
+      "risk_reward_ratio": null,
+      "total_realized_pnl_usd": 0,
+      "avg_r_multiple": null,
+      "avg_holding_days": null
     },
-    "by_asset_class": [
-      {
-        "name": "equity",
-        "count": 2,
-        "total_pnl_usd": -4.385598135515995,
-        "avg_pnl_usd": -2.1927990677579974,
-        "win_rate_pct": 50.0
-      }
-    ],
-    "by_trigger": [
-      {
-        "name": "wake_buy",
-        "count": 2,
-        "total_pnl_usd": -4.385598135515995,
-        "avg_pnl_usd": -2.1927990677579974,
-        "win_rate_pct": 50.0
-      }
-    ],
-    "by_close_reason": [
-      {
-        "close_reason": "model_sell",
-        "count": 2,
-        "avg_holding_days": 12.0,
-        "avg_pnl_usd": -2.1927990677579974,
-        "win_rate_pct": 50.0
-      }
-    ],
+    "by_asset_class": [],
+    "by_trigger": [],
+    "by_close_reason": [],
     "confidence_vs_outcome": {
-      "trades_with_confidence": 2,
+      "trades_with_confidence": 0,
       "trades_missing_confidence": 0,
-      "buckets": [
-        {
-          "confidence_bucket": "0.55-0.60",
-          "count": 2,
-          "avg_pnl_usd": -2.1927990677579974,
-          "win_rate_pct": 50.0
-        }
-      ],
+      "buckets": [],
       "confidence_vs_pnl_correlation": null
     },
     "overrides": {
-      "proposed_buys": 1,
-      "executed_buys": 1,
+      "proposed_buys": 0,
+      "executed_buys": 0,
       "held_by_rule": {},
       "resized_by_rule": {}
     },
-    "trades": [
-      {
-        "symbol": "TSLA",
-        "asset_class": "equity",
-        "opened_date": "2026-11-30T14:31:02.815242+00:00",
-        "closed_date": "2026-12-07T14:31:05.912636+00:00",
-        "holding_days": 7.0,
-        "qty": 0.114992526,
-        "entry_price": 416.114,
-        "exit_price": 361.516,
-        "realized_pnl_usd": -6.278361934547995,
-        "entry_confidence": 0.58,
-        "close_reason": "model_sell",
-        "trigger_reason": "wake_buy",
-        "r_multiple": -1.3747796746739174,
-        "entry_order_id": "76134a28-300a-4caa-b20a-e63ce7c10e25",
-        "exit_order_id": "a7395dc3-6322-43ae-9fcd-e0ec3bf70d86"
-      },
-      {
-        "symbol": "PG",
-        "asset_class": "equity",
-        "opened_date": "2026-11-20T14:31:35.514013+00:00",
-        "closed_date": "2026-12-07T14:30:46.729792+00:00",
-        "holding_days": 17.0,
-        "qty": 0.278675471,
-        "entry_price": 170.808,
-        "exit_price": 177.6,
-        "realized_pnl_usd": 1.8927637990320005,
-        "entry_confidence": 0.58,
-        "close_reason": "model_sell",
-        "trigger_reason": "wake_buy",
-        "r_multiple": 0.7296948861194679,
-        "entry_order_id": "adaf3d60-aa1d-4fa7-ab41-6ff5e05ca32c",
-        "exit_order_id": "974c17d8-8536-421a-90d7-9d1144ed5f16"
-      }
-    ]
+    "trades": []
   },
   "all_time": {
     "start": null,
