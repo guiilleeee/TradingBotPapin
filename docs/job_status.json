@@ -1,14 +1,6 @@
 {
-  "generated_at": "2026-12-22T02:01:20.994672+00:00",
+  "generated_at": "2026-12-22T15:47:10.812115+00:00",
   "runs": [
-    {
-      "job": "cycle",
-      "started_at": "2026-12-02T15:45:02+00:00",
-      "finished_at": "2026-12-02T15:48:39.348370+00:00",
-      "status": "ok",
-      "stage": "cycle",
-      "error": ""
-    },
     {
       "job": "cycle",
       "started_at": "2026-12-02T18:30:25+00:00",
@@ -480,6 +472,14 @@
       "status": "failed",
       "stage": "cycle",
       "error": "CYCLE FAILED: no signal was logged: 4/4 symbols failed (first error: META: BadRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credi"
+    },
+    {
+      "job": "cycle",
+      "started_at": "2026-12-22T15:45:23+00:00",
+      "finished_at": "2026-12-22T15:47:10.810430+00:00",
+      "status": "failed",
+      "stage": "cycle",
+      "error": "CYCLE FAILED: no signal was logged: 10/10 symbols failed (first error: META: BadRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase cre"
     }
   ]
 }
