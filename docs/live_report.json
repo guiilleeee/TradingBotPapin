@@ -1,31 +1,62 @@
 {
-  "generated_at": "2026-12-21T07:00:12.364791+00:00",
+  "generated_at": "2026-12-28T07:00:31.280898+00:00",
   "mode": "live",
-  "fills_read": 37,
+  "fills_read": 38,
   "open_lots": 6,
   "min_meaningful_sample": 30,
   "week": {
-    "start": "2026-12-14T07:00:12.364791+00:00",
+    "start": "2026-12-21T07:00:31.280898+00:00",
     "summary": {
-      "total_closed_trades": 0,
-      "wins": 0,
+      "total_closed_trades": 1,
+      "wins": 1,
       "losses": 0,
       "breakeven": 0,
-      "win_rate_pct": null,
-      "avg_win_usd": null,
+      "win_rate_pct": 100.0,
+      "avg_win_usd": 8.911037326619994,
       "avg_loss_usd": null,
       "risk_reward_ratio": null,
-      "total_realized_pnl_usd": 0,
-      "avg_r_multiple": null,
-      "avg_holding_days": null
+      "total_realized_pnl_usd": 8.911037326619994,
+      "avg_r_multiple": 1.898374169910689,
+      "avg_holding_days": 15.96
     },
-    "by_asset_class": [],
-    "by_trigger": [],
-    "by_close_reason": [],
+    "by_asset_class": [
+      {
+        "name": "equity",
+        "count": 1,
+        "total_pnl_usd": 8.911037326619994,
+        "avg_pnl_usd": 8.911037326619994,
+        "win_rate_pct": 100.0
+      }
+    ],
+    "by_trigger": [
+      {
+        "name": "scheduled",
+        "count": 1,
+        "total_pnl_usd": 8.911037326619994,
+        "avg_pnl_usd": 8.911037326619994,
+        "win_rate_pct": 100.0
+      }
+    ],
+    "by_close_reason": [
+      {
+        "close_reason": "take_profit",
+        "count": 1,
+        "avg_holding_days": 15.96,
+        "avg_pnl_usd": 8.911037326619994,
+        "win_rate_pct": 100.0
+      }
+    ],
     "confidence_vs_outcome": {
-      "trades_with_confidence": 0,
+      "trades_with_confidence": 1,
       "trades_missing_confidence": 0,
-      "buckets": [],
+      "buckets": [
+        {
+          "confidence_bucket": "0.60-0.65",
+          "count": 1,
+          "avg_pnl_usd": 8.911037326619994,
+          "win_rate_pct": 100.0
+        }
+      ],
       "confidence_vs_pnl_correlation": null
     },
     "overrides": {
@@ -34,37 +65,55 @@
       "held_by_rule": {},
       "resized_by_rule": {}
     },
-    "trades": []
+    "trades": [
+      {
+        "symbol": "META",
+        "asset_class": "equity",
+        "opened_date": "2026-12-08T15:48:38.472990+00:00",
+        "closed_date": "2026-12-24T14:45:27.498732+00:00",
+        "holding_days": 15.96,
+        "qty": 0.10748881,
+        "entry_price": 659.57,
+        "exit_price": 742.472,
+        "realized_pnl_usd": 8.911037326619994,
+        "entry_confidence": 0.62,
+        "close_reason": "take_profit",
+        "trigger_reason": "scheduled",
+        "r_multiple": 1.898374169910689,
+        "entry_order_id": "42e843aa-7c15-45e4-a6b0-2f6362a47a37",
+        "exit_order_id": "446f4c6c-1db0-4a40-bc7d-991106aceceb"
+      }
+    ]
   },
   "all_time": {
     "start": null,
     "summary": {
-      "total_closed_trades": 17,
-      "wins": 9,
+      "total_closed_trades": 18,
+      "wins": 10,
       "losses": 8,
       "breakeven": 0,
-      "win_rate_pct": 52.94117647058824,
-      "avg_win_usd": 1.4689539395157785,
+      "win_rate_pct": 55.55555555555556,
+      "avg_win_usd": 2.2131622782262,
       "avg_loss_usd": -2.798333452006372,
-      "risk_reward_ratio": 0.5249388483215094,
-      "total_realized_pnl_usd": -9.16608216040897,
-      "avg_r_multiple": -0.08133227441397894,
-      "avg_holding_days": 10.070588235294117
+      "risk_reward_ratio": 0.7908858312219328,
+      "total_realized_pnl_usd": -0.25504483378897735,
+      "avg_r_multiple": 0.028651416937391497,
+      "avg_holding_days": 10.397777777777778
     },
     "by_asset_class": [
-      {
-        "name": "equity",
-        "count": 15,
-        "total_pnl_usd": -4.854762554623979,
-        "avg_pnl_usd": -0.3236508369749319,
-        "win_rate_pct": 60.0
-      },
       {
         "name": "crypto",
         "count": 2,
         "total_pnl_usd": -4.311319605784992,
         "avg_pnl_usd": -2.155659802892496,
         "win_rate_pct": 0.0
+      },
+      {
+        "name": "equity",
+        "count": 16,
+        "total_pnl_usd": 4.056274771996015,
+        "avg_pnl_usd": 0.2535171732497509,
+        "win_rate_pct": 62.5
       }
     ],
     "by_trigger": [
@@ -76,18 +125,18 @@
         "win_rate_pct": 44.44444444444444
       },
       {
-        "name": "scheduled",
-        "count": 7,
-        "total_pnl_usd": -0.0911274111189947,
-        "avg_pnl_usd": -0.013018201588427813,
-        "win_rate_pct": 57.14285714285714
-      },
-      {
         "name": "prefilter",
         "count": 1,
         "total_pnl_usd": 3.007448246880002,
         "avg_pnl_usd": 3.007448246880002,
         "win_rate_pct": 100.0
+      },
+      {
+        "name": "scheduled",
+        "count": 8,
+        "total_pnl_usd": 8.819909915500999,
+        "avg_pnl_usd": 1.1024887394376248,
+        "win_rate_pct": 62.5
       }
     ],
     "by_close_reason": [
@@ -106,6 +155,13 @@
         "win_rate_pct": 0.0
       },
       {
+        "close_reason": "take_profit",
+        "count": 1,
+        "avg_holding_days": 15.96,
+        "avg_pnl_usd": 8.911037326619994,
+        "win_rate_pct": 100.0
+      },
+      {
         "close_reason": "time_exit",
         "count": 1,
         "avg_holding_days": 53.99,
@@ -114,7 +170,7 @@
       }
     ],
     "confidence_vs_outcome": {
-      "trades_with_confidence": 17,
+      "trades_with_confidence": 18,
       "trades_missing_confidence": 0,
       "buckets": [
         {
@@ -125,12 +181,12 @@
         },
         {
           "confidence_bucket": "0.60-0.65",
-          "count": 8,
-          "avg_pnl_usd": -0.8574562484506217,
-          "win_rate_pct": 37.5
+          "count": 9,
+          "avg_pnl_usd": 0.22793192655722436,
+          "win_rate_pct": 44.44444444444444
         }
       ],
-      "confidence_vs_pnl_correlation": -0.12798609435128125
+      "confidence_vs_pnl_correlation": 0.08644752986114754
     },
     "overrides": {
       "proposed_buys": 127,
