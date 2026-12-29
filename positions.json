@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T21:05:06.796832+00:00",
+  "generated_at": "2026-12-29T21:20:28.176939+00:00",
   "is_live": true,
   "positions": [
     {
@@ -7,36 +7,36 @@
       "asset_class": "equity",
       "qty": 0.243690809,
       "avg_entry_price": 297.344,
-      "current_price": 295.05999755859375,
-      "unrealized_pnl_usd": -0.5565904027042627,
-      "unrealized_pnl_pct": -0.7681346996765481,
+      "current_price": 295.0400085449219,
+      "unrealized_pnl_usd": -0.5614615416170741,
+      "unrealized_pnl_pct": -0.7748572209555715,
       "stop_loss_price": 285.0,
       "take_profit_price": 318.0,
       "opened_at": "2026-11-25T15:48:22.020145+00:00",
-      "return_1w_pct": 2.390944168306808,
-      "return_1m_pct": 1.0894863034752955,
-      "return_6m_pct": 18.81450271591514,
-      "return_1y_pct": 31.645625117947684,
-      "return_3y_pct": 110.37214457054314,
-      "return_6y_pct": 250.81390712064868
+      "return_1w_pct": 2.3840076333654814,
+      "return_1m_pct": 1.0826379365650896,
+      "return_6m_pct": 18.80645355730721,
+      "return_1y_pct": 31.63671566913784,
+      "return_3y_pct": 110.35786990014613,
+      "return_6y_pct": 250.79007738493178
     },
     {
       "symbol": "LLY",
       "asset_class": "equity",
       "qty": 0.039967907,
       "avg_entry_price": 1418.388,
-      "current_price": 1350.6800537109375,
-      "unrealized_pnl_usd": -2.7061449004422418,
-      "unrealized_pnl_pct": -4.7735842582609544,
+      "current_price": 1350.3900146484375,
+      "unrealized_pnl_usd": -2.717737154718609,
+      "unrealized_pnl_pct": -4.794032757719502,
       "stop_loss_price": 1343.0,
       "take_profit_price": 1568.0,
       "opened_at": "2026-12-02T15:48:01.241227+00:00",
-      "return_1w_pct": 2.1910906734961655,
-      "return_1m_pct": -2.99486857220308,
-      "return_6m_pct": 12.908384251153437,
-      "return_1y_pct": 25.967800529360318,
-      "return_3y_pct": 136.3828635647423,
-      "return_6y_pct": 757.380018312203
+      "return_1w_pct": 2.1691466105381307,
+      "return_1m_pct": -3.015699025203178,
+      "return_6m_pct": 12.884138803960665,
+      "return_1y_pct": 25.940765098690676,
+      "return_3y_pct": 136.3321037538226,
+      "return_6y_pct": 757.1955762089453
     },
     {
       "symbol": "META",
@@ -51,9 +51,9 @@
       "opened_at": null,
       "return_1w_pct": -1.361943473359406,
       "return_1m_pct": 14.891555898265608,
-      "return_6m_pct": 28.38721201881227,
+      "return_6m_pct": 28.387198085824906,
       "return_1y_pct": 9.98835724252869,
-      "return_3y_pct": 106.10891298948908,
+      "return_3y_pct": 106.10887708124035,
       "return_6y_pct": 168.3426064950579
     },
     {
