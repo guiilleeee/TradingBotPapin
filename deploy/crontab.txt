@@ -14,7 +14,6 @@ REPO=/opt/tradingbot
 # Trading cycle: 10:45/09:45 ET, 13:30/12:30 ET, and a crypto-only overnight run.
 45 14 * * *   bash $REPO/deploy/run_job.sh cycle     >> $REPO/logs/cycle.log 2>&1
 30 17 * * *   bash $REPO/deploy/run_job.sh cycle     >> $REPO/logs/cycle.log 2>&1
-0 2 * * *     bash $REPO/deploy/run_job.sh cycle     >> $REPO/logs/cycle.log 2>&1
 
 # Volume watch and position refresh, every 15 min (refresh offset by 5).
 */15 * * * *  bash $REPO/deploy/run_job.sh watch     >> $REPO/logs/watch.log 2>&1

@@ -1,0 +1,2369 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradingBot Papin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192x192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TradingBot Papin">
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0e14;
+    --panel: #12171f;
+    --panel-2: #171d28;
+    --border: rgba(255,255,255,.08);
+    --border-strong: rgba(255,255,255,.16);
+    --text: #e8edf4;
+    --text-dim: #aab4c2;
+    --muted: #7c8798;
+    --buy: #3ddc84;
+    --sell: #ff5c72;
+    --hold: #7c8798;
+    --auto: #f0b429;
+    --breaker: #ff8a3d;
+    --override: #c893ff;
+    --accent: #5b9dff;
+    --sim: #3ddc84;
+    --live: #ff5c72;
+
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+
+    --elevation-1: 0 1px 2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.025);
+    --elevation-2: 0 8px 24px -6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.035);
+    --elevation-3: 0 20px 48px -10px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.045);
+
+    --ease: cubic-bezier(.2,.8,.2,1);
+    --dur-fast: 170ms;
+    --dur-med: 520ms;
+
+    --font-ui: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  /* Respect prefers-reduced-motion globally -- transitions and CSS animations
+     collapse to effectively instant; JS-driven number tweening checks the same
+     media query itself (see REDUCE_MOTION below) and skips straight to the target
+     value instead of running its own rAF loop. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body {
+    font: 14px/1.55 var(--font-ui);
+    margin: 0; padding: var(--space-6) var(--space-6) var(--space-12); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* ---- themed scrollbar ---- */
+  * { scrollbar-width: thin; scrollbar-color: #2c3444 var(--panel); }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: var(--panel); }
+  *::-webkit-scrollbar-thumb { background: #2c3444; border-radius: 6px; border: 2px solid var(--panel); }
+  *::-webkit-scrollbar-thumb:hover { background: #3a445a; }
+
+  .icon { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.15em; }
+  .icon-fill { fill: currentColor; stroke: none; }
+
+  /* ---------------------------------------------------------------- header */
+  header {
+    display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-6);
+    margin-bottom: var(--space-6);
+  }
+  h1 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  h1 span { color: var(--muted); font-weight: 400; }
+
+  .mode-badge {
+    display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
+    letter-spacing: .5px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .mode-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; margin-right: 6px; }
+  .mode-badge.live { background: rgba(255,92,114,.14); color: var(--live); box-shadow: inset 0 0 0 1px rgba(255,92,114,.3); }
+  .mode-badge.sim { background: rgba(61,220,132,.14); color: var(--sim); box-shadow: inset 0 0 0 1px rgba(61,220,132,.3); }
+
+  .clocks { display: flex; gap: var(--space-2); margin-left: auto; flex-wrap: wrap; }
+  .clock {
+    display: flex; align-items: center; gap: 7px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 11px;
+    font-size: 12px; box-shadow: var(--elevation-1);
+  }
+  .clock .icon { color: var(--muted); }
+  .clock .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .clock .dot.open { background: var(--buy); box-shadow: 0 0 6px var(--buy); }
+  .clock .dot.closed { background: var(--muted); }
+  .clock b { font-weight: 600; }
+  .clock span.label { color: var(--muted); }
+
+  /* -------------------------------------------------------------- countdown */
+  @property --pct {
+    syntax: '<number>'; inherits: true; initial-value: 0;
+  }
+  .countdown {
+    display: flex; align-items: center; gap: var(--space-3); background: var(--panel);
+    border: 1px solid var(--border); border-radius: var(--radius-md); padding: 7px 15px 7px 7px;
+    box-shadow: var(--elevation-1);
+  }
+  .countdown .ring {
+    width: 32px; height: 32px; border-radius: 50%; flex: none;
+    background: conic-gradient(var(--accent) calc(var(--pct, 0) * 1%), #232c3a 0);
+    display: flex; align-items: center; justify-content: center;
+    transition: --pct 900ms linear;
+  }
+  .countdown .ring::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--panel); }
+  .countdown .text { display: flex; flex-direction: column; line-height: 1.25; }
+  .countdown .text b { font-size: 14px; font-weight: 600; }
+  .countdown .text span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+  /* ------------------------------------------------------- scheduled cycles */
+  .freshness { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11px; }
+  .freshness.stale { color: var(--auto); }
+  .cycle-rows { display: flex; flex-direction: column; gap: var(--space-3); }
+  .cycle-row { display: flex; align-items: center; gap: var(--space-3); }
+  .cycle-row .ring { width: 26px; height: 26px; border-radius: 50%; flex: none;
+    background: conic-gradient(var(--accent) calc(var(--pct, 0) * 1%), #232c3a 0);
+    display: flex; align-items: center; justify-content: center; }
+  .cycle-row .ring::after { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--panel); }
+  .cycle-when { min-width: 118px; }
+  .cycle-when b { font-size: 14px; font-weight: 600; }
+  .cycle-when span { display: block; font-size: 10.5px; color: var(--muted); }
+  .cycle-status { flex: 1; font-size: 12.5px; line-height: 1.45; min-width: 0; }
+  .cycle-status .next { display: block; color: var(--muted); font-size: 11.5px; }
+  .cycle-status .err { display: block; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+  .st-ok { color: var(--buy); } .st-failed { color: var(--sell); }
+  .st-missed { color: var(--auto); } .st-pending, .st-running, .st-unknown { color: var(--text-dim); }
+
+  /* -------------------------------------------------------------------tabs */
+  nav.tabs { position: relative; display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border); margin-bottom: var(--space-6); }
+  nav.tabs button {
+    background: none; border: none; color: var(--muted); font: inherit; font-weight: 600;
+    padding: var(--space-2) var(--space-4); cursor: pointer; font-size: 13px;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  nav.tabs button:hover { color: var(--text-dim); }
+  nav.tabs button.active { color: var(--text); }
+  .tab-indicator {
+    position: absolute; bottom: -1px; height: 2px; left: 0; width: 0; background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    transition: left var(--dur-fast) var(--ease), width var(--dur-fast) var(--ease);
+  }
+  .tab { display: none; }
+  .tab.active { display: block; animation: tabIn var(--dur-fast) var(--ease); }
+  @keyframes tabIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ------------------------------------------------------------- hero stat */
+  .hero { margin-bottom: var(--space-8); }
+  .hero-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; margin-bottom: var(--space-1); }
+  .hero-value { font-size: clamp(38px, 5.2vw, 54px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .secondary-stats { display: flex; gap: var(--space-8); margin-top: var(--space-4); flex-wrap: wrap; }
+  .stat b { display: block; font-size: 19px; font-weight: 600; }
+  .stat span { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
+  .pos { color: var(--buy); } .neg { color: var(--sell); }
+
+  /* ------------------------------------------------------------- panels -- */
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-4) var(--space-6); margin-bottom: var(--space-6);
+    box-shadow: var(--elevation-2); position: relative;
+  }
+  .panel h2 {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted);
+    margin: 0 0 var(--space-4); display: flex; align-items: center; gap: 6px;
+  }
+  #equityCurveWrap { position: relative; }
+  #equityCurve { width: 100%; height: 160px; display: block; overflow: visible; cursor: crosshair; }
+  .eq-line { transition: stroke var(--dur-fast) var(--ease); }
+  .eq-tooltip {
+    position: absolute; top: 0; pointer-events: none; transform: translate(-50%, -100%);
+    background: #1a212d; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 6px 10px; font-size: 11.5px; white-space: nowrap; box-shadow: var(--elevation-2);
+    display: none; z-index: 5;
+  }
+  .eq-tooltip b { display: block; font-size: 13px; }
+  .eq-tooltip span { color: var(--muted); font-size: 10.5px; }
+
+  /* ------------------------------------------------------ SPY benchmark */
+  /* Two series on one % axis, both rebased to 0 at the first live trade. The bot
+     is the thick solid blue line; the benchmark is thin and muted grey, so the
+     pair never relies on color alone (weight differs too). */
+  :root { --bench-bot: #4f8ff0; --bench-ref: #8591a5; --bench-ref-text: #aab4c2; }
+  #benchWrap { position: relative; }
+  #benchChart { width: 100%; height: 240px; display: block; overflow: visible; cursor: crosshair; }
+  #benchChart text { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .bench-axis { font-size: 10px; fill: var(--muted); }
+  .bench-end { font-size: 10.5px; font-weight: 600; }
+  .bench-legend { display: flex; gap: var(--space-4); font-size: 11.5px; color: var(--text-dim); margin: -6px 0 var(--space-3); flex-wrap: wrap; }
+  .bench-legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .bench-legend svg { width: 18px; height: 6px; }
+  .bench-legend b { font-weight: 600; color: var(--text); }
+  .bench-note { font-size: 10.5px; color: var(--muted); margin-top: var(--space-2); }
+  .bench-tip-row { display: flex; align-items: center; gap: 6px; }
+  .bench-tip-row i { width: 10px; height: 2px; display: inline-block; }
+
+  /* ------------------------------------------------------------- holdings */
+  .holding {
+    display: grid; grid-template-columns: 1.3fr 1fr 2fr; gap: var(--space-4); align-items: center;
+    background: var(--panel-2); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-2); border-left: 3px solid var(--hold);
+    box-shadow: var(--elevation-1);
+    transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .holding:hover { transform: translateY(-1px); box-shadow: var(--elevation-2); }
+  .holding.pos { border-left-color: var(--buy); }
+  .holding.neg { border-left-color: var(--sell); }
+  .holding .head { display: flex; align-items: baseline; gap: var(--space-2); }
+  .holding .head .sym { font-weight: 700; font-size: 15px; }
+  .holding .head .ac { font-size: 9.5px; color: var(--muted); text-transform: uppercase; border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+  .holding .value { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .holding .value b { color: var(--text); font-weight: 600; }
+  .holding .pnl { font-size: 11.5px; display: flex; align-items: center; gap: 10px; }
+  .holding .pnl-figures b { font-size: 17px; display: block; }
+  .holding .pnl-label { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 2px; }
+  .spark { width: 56px; height: 22px; flex: none; }
+  .returns { display: flex; gap: var(--space-3); flex-wrap: wrap; align-content: center; }
+  .returns .r { text-align: center; min-width: 42px; }
+  .returns .r span { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; }
+  .returns .r b { font-size: 12px; }
+  .returns .r b.nr { color: var(--muted); font-weight: 400; }
+  .empty-note { color: var(--muted); font-style: italic; padding: var(--space-3) 2px; }
+
+  /* ------------------------------------------------------ weekly report -- */
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 var(--space-4); }
+  table.report-table { min-width: 0; }
+  .report-table td, .report-table th { padding: 6px var(--space-2); font-size: 12.5px; }
+  .report-note { color: var(--muted); font-size: 11.5px; margin-top: var(--space-3); }
+  .report-period { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; margin-top: var(--space-4); }
+
+  /* -------------------------------------------------------- signals table */
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 820px; }
+  th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 10px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); position: sticky; top: 0; background: var(--panel); }
+  tbody tr { transition: background var(--dur-fast) var(--ease); }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  .action-cell { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .action-cell.buy { color: var(--buy); } .action-cell.sell { color: var(--sell); } .action-cell.hold { color: var(--hold); font-weight: 500; }
+  .conf-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .conf-dot.high { background: var(--accent); } .conf-dot.mid { background: var(--auto); } .conf-dot.low { background: var(--muted); }
+  td.reason { max-width: 480px; font-size: 12.5px; white-space: pre-wrap; }
+  td.reason .override-note {
+    display: inline-flex; align-items: flex-start; gap: 6px; font-size: 11.5px; font-style: normal;
+    padding: 3px 8px; border-radius: var(--radius-sm); margin-bottom: 6px; background: rgba(255,255,255,.04);
+  }
+  td.reason .override-note .icon { margin-top: 2px; }
+  td.reason .override-note.auto { color: var(--auto); }
+  td.reason .override-note.breaker { color: var(--breaker); }
+  td.reason .override-note.override { color: var(--override); }
+  td.reason .headlines { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  td.reason .headlines .sub-label, td.reason .positioning .sub-label {
+    display: flex; align-items: center; gap: 5px; font-size: 10px; text-transform: uppercase;
+    letter-spacing: .4px; margin-bottom: 3px;
+  }
+  td.reason .headlines ul { margin: 0; padding-left: 18px; }
+  td.reason .headlines li { margin-bottom: 2px; }
+  td.reason .positioning { margin-top: 8px; font-size: 11.5px; color: var(--accent); }
+  .mode-chip { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+  .mode-chip.REAL { background: rgba(255,92,114,.14); color: var(--live); }
+  .mode-chip.SIMULACIO { background: rgba(61,220,132,.14); color: var(--sim); }
+
+  /* Why a cycle fired -- deliberately its own class family, not a reuse of
+     .mode-chip.REAL/SIMULACIO (which mean "live vs. simulated execution", a
+     different axis entirely). One color per trigger_reason value so wake_buy,
+     wake_sell and manual are visually distinct from each other, not just from
+     "scheduled". */
+  .trigger-chip { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px; text-transform: lowercase; letter-spacing: .2px; }
+  .trigger-chip.scheduled { background: rgba(124,135,152,.14); color: var(--muted); }
+  .trigger-chip.wake_buy { background: rgba(61,220,132,.14); color: var(--buy); }
+  .trigger-chip.wake_sell { background: rgba(255,92,114,.14); color: var(--sell); }
+  .trigger-chip.manual { background: rgba(200,147,255,.14); color: var(--override); }
+  .trigger-chip.prefilter { background: rgba(91,157,255,.14); color: var(--accent); }
+
+  /* -------------------------------------------------------------- glossary */
+  .gloss-search-wrap { margin-bottom: var(--space-6); }
+  .gloss-search {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    font: inherit; font-size: 13px; padding: 10px 14px; border-radius: var(--radius-md);
+    outline: none; transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .gloss-search::placeholder { color: var(--muted); }
+  .gloss-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,157,255,.15); }
+
+  .gloss-category { margin-bottom: var(--space-6); }
+  .gloss-category:last-child { margin-bottom: 0; }
+  .gloss-cat-header {
+    display: flex; align-items: center; gap: 8px; font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: .5px; color: var(--muted); margin: 0 0 var(--space-3); font-weight: 700;
+  }
+  .gloss-cat-header .icon { color: var(--accent); }
+  .gloss-terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-3); }
+  .gloss-card {
+    background: var(--panel-2); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+    box-shadow: var(--elevation-1);
+    transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .gloss-card:hover { transform: translateY(-1px); box-shadow: var(--elevation-2); }
+  .gloss-term-heading { font-weight: 600; color: var(--accent); font-size: 13px; letter-spacing: .1px; }
+  .gloss-def { margin: 6px 0 0; color: var(--text-dim); font-size: 12.5px; line-height: 1.5; }
+  .gloss-empty { color: var(--muted); font-style: italic; padding: var(--space-3) 2px; }
+
+  /* --------------------------------------------------- inline term popover */
+  .term { border-bottom: 1px dotted var(--muted); cursor: help; }
+  #termPopover {
+    position: fixed; max-width: 280px; background: #1a212d; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md); padding: var(--space-3); font-size: 12.5px;
+    box-shadow: var(--elevation-3); z-index: 50; display: none; transform-origin: top left;
+  }
+  #termPopover.visible { display: block; animation: popIn var(--dur-fast) var(--ease); }
+  @keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(-2px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  #termPopover b { display: block; color: var(--accent); margin-bottom: 4px; text-transform: capitalize; }
+
+  footer { margin-top: var(--space-8); color: var(--muted); font-size: 11px; }
+  .push-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 10px; border-radius: var(--radius-md); cursor: pointer;
+    transition: all var(--dur-fast) var(--ease); display: flex; align-items: center;
+  }
+  .push-btn:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  .push-btn.active { color: var(--accent); border-color: var(--accent); }
+  .history-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+  .history-row .bench-note { margin-top: 0; flex: 1 1 240px; }
+  .danger-btn { color: var(--live); border-color: rgba(255,92,114,.45); white-space: nowrap; }
+  .danger-btn:hover { color: var(--live); background: rgba(255,92,114,.08); }
+  .danger-btn:disabled { opacity: .5; cursor: default; }
+
+  /* ------------------------------------------------------------ P&L calendar */
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+  .cal-nav { display: flex; align-items: center; gap: var(--space-3); }
+  .cal-nav-btn {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text-dim);
+    width: 30px; height: 30px; border-radius: var(--radius-sm); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--dur-fast) var(--ease);
+  }
+  .cal-nav-btn:hover { background: rgba(255,255,255,.06); color: var(--text); }
+  .cal-label { font-size: 14px; font-weight: 700; min-width: 150px; text-align: center; text-transform: capitalize; }
+  .cal-legend { display: flex; gap: var(--space-4); font-size: 11px; color: var(--muted); }
+  .cal-legend .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow { text-align: center; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding-bottom: 4px; }
+  .cal-cell {
+    position: relative; aspect-ratio: 1.15 / 1; border-radius: var(--radius-sm); padding: 6px 7px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: flex-start;
+    transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .cal-cell.empty { background: none; border: none; }
+  .cal-cell.empty-day { color: var(--muted); background: rgba(124,135,152,.07); border-color: var(--border); }
+  .cal-total { font-size: 12px; color: var(--muted); text-align: center; margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
+  .cal-total b { font-size: 14px; }
+  .cal-total b.pos { color: var(--buy); } .cal-total b.neg { color: var(--sell); }
+  .cal-cell.pos { background: rgba(61,220,132,.10); border-color: rgba(61,220,132,.28); cursor: pointer; }
+  .cal-cell.neg { background: rgba(255,92,114,.10); border-color: rgba(255,92,114,.28); cursor: pointer; }
+  .cal-cell.flat { background: rgba(124,135,152,.10); border-color: var(--border); cursor: pointer; }
+  .cal-cell.pos:hover, .cal-cell.neg:hover, .cal-cell.flat:hover { transform: translateY(-1px); box-shadow: var(--elevation-2); }
+  .cal-cell.entry-day { background: rgba(124,135,152,.06); }
+  .cal-entries { font-size: 9.5px; color: var(--muted); margin-top: auto; line-height: 1.3; }
+  .cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .cal-daynum { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .cal-amt { font-size: 11px; font-weight: 700; margin-top: auto; line-height: 1.3; }
+  .cal-pct { font-size: 9.5px; line-height: 1.3; }
+  .cal-cell.pos .cal-amt, .cal-cell.pos .cal-pct { color: var(--buy); }
+  .cal-cell.neg .cal-amt, .cal-cell.neg .cal-pct { color: var(--sell); }
+  .cal-cell.flat .cal-amt, .cal-cell.flat .cal-pct { color: var(--muted); }
+
+  /* ------------------------------------------------------------- day modal */
+  #dayModalOverlay {
+    position: fixed; inset: 0; background: rgba(6,9,14,.6); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: var(--space-4);
+  }
+  #dayModalOverlay.visible { display: flex; }
+  #dayModal {
+    background: var(--panel); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+    box-shadow: var(--elevation-3); width: min(760px, 100%); max-height: 82vh; overflow: auto;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+  .day-modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: var(--space-4); gap: var(--space-4); }
+  .day-modal-head h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  #dayModalSummary { font-size: 13px; color: var(--muted); }
+  #dayModalClose {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    width: 28px; height: 28px; border-radius: var(--radius-sm); cursor: pointer; flex: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #dayModalClose:hover { color: var(--text); background: rgba(255,255,255,.05); }
+
+  #costModalOverlay {
+    position: fixed; inset: 0; background: rgba(6,9,14,.6); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: var(--space-4);
+  }
+  #costModalOverlay.visible { display: flex; }
+  #costModal {
+    background: var(--panel); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+    box-shadow: var(--elevation-3); width: min(440px, 100%); padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+  #costModal .cost-figure { font-size: 22px; font-weight: 700; color: var(--text); margin: 6px 0; }
+  #costModal .cost-breakdown { font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite: one small, consistent stroke-based icon language for the whole
+     page instead of emoji (which render inconsistently across platforms/fonts). -->
+<svg style="position:absolute; width:0; height:0" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.3 2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-9"/><path d="M14 6h6v6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M4 7l6 6 4-4 6 9"/><path d="M14 18h6v-6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 5-3.4 8.4-7 9-3.6-.6-7-4-7-9V6l7-3z"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="1.5"/><path d="M17 9h4v9a2 2 0 0 1-2 2H7"/><line x1="6" y1="9" x2="12" y2="9"/><line x1="6" y1="12.5" x2="14" y2="12.5"/><line x1="6" y1="16" x2="11" y2="16"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<header>
+  <h1>TradingBot Papin</h1>
+  <span id="modeBadge" class="mode-badge sim"><span class="dot"></span>&mdash;</span>
+  <div id="countdown" class="countdown">
+    <div class="ring" style="--pct:0"></div>
+    <div class="text"><b id="countdownTime" class="mono">&mdash;</b><span>Proxima analisi</span></div>
+  </div>
+  <button id="pushToggle" class="push-btn" aria-label="Notificacions"><svg class="icon"><use href="#i-bell"/></svg></button>
+  <div id="clocks" class="clocks"></div>
+</header>
+
+<nav class="tabs" id="tabsNav">
+  <button data-tab="resum" class="active">Resum</button>
+  <button data-tab="analisi">Analisi</button>
+  <button data-tab="calendari">Calendari P&amp;L</button>
+  <button data-tab="informe">Informe</button>
+  <button data-tab="cercador">Cercador</button>
+  <button data-tab="significats">Significats</button>
+  <span class="tab-indicator" id="tabIndicator"></span>
+</nav>
+
+<!-- ================================================================ Resum -->
+<section id="tab-resum" class="tab active">
+  <div class="panel" id="cyclesPanel">
+    <h2><svg class="icon"><use href="#i-clock"/></svg>Cicles programats<span class="freshness" id="freshness"></span></h2>
+    <div class="cycle-rows" id="cycleRows"></div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-label"><span class="term" data-term="patrimoni total">Patrimoni total</span></div>
+    <div class="hero-value mono" id="equity">&mdash;</div>
+    <div class="secondary-stats">
+      <div class="stat"><b class="mono" id="count">&mdash;</b><span>Senyals</span></div>
+      <div class="stat"><b class="mono" id="winRate">&mdash;</b><span>Win Rate (Trades)</span></div>
+      <div class="stat"><b class="mono" id="pnl">&mdash;</b><span><span class="term" data-term="p&amp;l realitzat">P&amp;L total</span></span></div>
+      <div class="stat"><b class="mono" id="todayPnl">&mdash;</b><span>P&amp;L avui</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="equityCurveWrap">
+    <h2><svg class="icon"><use href="#i-up"/></svg>Corba de patrimoni</h2>
+    <svg id="equityCurve" viewBox="0 0 680 160" preserveAspectRatio="none"></svg>
+    <div class="empty-note" id="eqEmpty" hidden></div>
+    <div class="eq-tooltip" id="eqTooltip"></div>
+  </div>
+
+  <div class="panel" id="benchWrap">
+    <h2><svg class="icon"><use href="#i-up"/></svg><span id="benchTitle">Rendiment vs SPY (S&amp;P 500)</span></h2>
+    <div class="bench-legend" id="benchLegend"></div>
+    <svg id="benchChart" viewBox="0 0 680 240" role="img"
+         aria-label="Rendiment acumulat del bot comparat amb SPY"></svg>
+    <div class="eq-tooltip" id="benchTooltip"></div>
+    <div class="bench-note" id="benchNote">Rendiment acumulat des de la primera operacio real, tots dos a 0% en aquell moment.
+      Els dipositos o retirades de capital es comptarien com a rendiment del bot.</div>
+  </div>
+
+  <div class="panel">
+    <h2><svg class="icon"><use href="#i-wallet"/></svg>Posicions obertes</h2>
+    <div id="holdings"></div>
+  </div>
+
+  <div class="panel">
+    <h2><svg class="icon"><use href="#i-x"/></svg>Historial</h2>
+    <div class="history-row">
+      <div class="bench-note" id="historyNote">Amaga del web totes les senyals i analisis mostrades fins ara.
+        No toca operacions, posicions ni el compte d'Alpaca.</div>
+      <button id="clearHistoryBtn" class="push-btn danger-btn" type="button">Esborrar historial</button>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== Analisi -->
+<section id="tab-analisi" class="tab">
+  <div class="panel">
+    <div class="wrap"><table>
+      <thead><tr>
+        <th>Data</th><th>Simbol</th><th>Mode</th><th>Accio</th><th>Model</th><th><span class="term" data-term="confidence">Conf.</span></th>
+        <th>Mida %</th><th>Preu</th><th>Exec.</th><th>P&amp;L</th><th>Analisi completa</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============================================================= Calendari -->
+<section id="tab-calendari" class="tab">
+  <div class="panel">
+    <div class="cal-header">
+      <div class="cal-nav">
+        <button id="calPrev" class="cal-nav-btn" aria-label="Mes anterior"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+        <div class="cal-label" id="calendarLabel">&mdash;</div>
+        <button id="calNext" class="cal-nav-btn" aria-label="Mes seguent"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+      </div>
+      <div class="cal-legend">
+        <span><span class="sw" style="background:var(--buy)"></span>Dia positiu</span>
+        <span><span class="sw" style="background:var(--sell)"></span>Dia negatiu</span>
+        <span><span class="sw" style="background:var(--muted)"></span>Sense operacions tancades</span>
+      </div>
+    </div>
+    <div class="cal-total" id="calMonthTotal"></div>
+    <div class="cal-grid" id="calendarGrid"></div>
+    <div class="report-note" id="calendarNote"></div>
+  </div>
+</section>
+
+<!-- =============================================================== Informe -->
+<!-- Weekly live-results report (live_report.py -> live_report.json), real trades only. -->
+<section id="tab-informe" class="tab">
+  <div class="panel">
+    <h2><svg class="icon"><use href="#i-clock"/></svg>Informe setmanal<span class="freshness" id="reportFreshness"></span></h2>
+    <div id="reportSummary"><div class="empty-note">Encara no hi ha cap informe. Es genera cada dilluns a les 07:00 UTC.</div></div>
+  </div>
+  <div class="report-grid">
+    <div class="panel"><h2>Sortides (setmana)</h2><div id="reportExits"></div></div>
+    <div class="panel"><h2>Per disparador (setmana)</h2><div id="reportTriggers"></div></div>
+    <div class="panel"><h2>Compres frenades per regla (setmana)</h2><div id="reportOverrides"></div></div>
+    <div class="panel"><h2>Calibratge de la confianca (historic)</h2><div id="reportCalibration"></div></div>
+  </div>
+  <div class="panel">
+    <h2>Operacions tancades aquesta setmana</h2>
+    <div class="wrap" id="reportTrades"></div>
+  </div>
+</section>
+
+<!-- ========================================================== Cercador & Chart -->
+<section id="tab-cercador" class="tab">
+  <div class="panel" style="display: flex; flex-direction: column; gap: var(--space-4);">
+    <div style="font-size: 11.5px; color: var(--muted);">
+      Cerca sobre l'univers actual del bot (25 accions de l'S&P 500 + 5 cripto, la llista de
+      <code class="mono">symbols</code> a config.yaml) &mdash; suggerit al escriure. Qualsevol simbol nord-america tambe mostra grafic,
+      pero nomes els de l'univers son analitzats pel cicle programat.
+    </div>
+    <div style="display: flex; gap: var(--space-3);">
+      <input type="text" id="searchInput" class="gloss-search mono" placeholder="Símbol (Ex: AAPL)" style="flex: 1;" autocomplete="off" list="nasdaq50List">
+      <datalist id="nasdaq50List"></datalist>
+      <button id="searchBtn" class="push-btn" style="color: var(--accent); border-color: var(--accent);">Cercar & Gràfic</button>
+      <button id="runAnalysisBtn" class="push-btn" style="color: var(--buy); border-color: var(--buy); display: none;">Executar Anàlisi Ara</button>
+    </div>
+    <div id="chartContainer" style="width: 100%; height: 400px; display: none; position: relative;"></div>
+  </div>
+</section>
+
+<!-- =========================================================== Significats -->
+<section id="tab-significats" class="tab">
+  <div class="panel">
+    <div class="gloss-search-wrap">
+      <input type="search" id="glossarySearch" class="gloss-search mono"
+             placeholder="Cerca un terme (stop-loss, RSI, confidence...)" autocomplete="off">
+    </div>
+    <div id="glossaryList"></div>
+  </div>
+</section>
+
+<div id="termPopover"></div>
+
+<div id="dayModalOverlay">
+  <div id="dayModal" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+    <div class="day-modal-head">
+      <div>
+        <h3 id="dayModalTitle">&mdash;</h3>
+        <div id="dayModalSummary"></div>
+      </div>
+      <button id="dayModalClose" aria-label="Tancar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="wrap"><table>
+      <thead><tr>
+        <th>Hora</th><th>Simbol</th><th>Accio</th><th>Quantitat</th><th>Preu entrada</th><th>Preu sortida</th><th>P&amp;L $</th><th>P&amp;L %</th><th>Motiu</th>
+      </tr></thead>
+      <tbody id="dayModalRows"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="costModalOverlay">
+  <div id="costModal" role="dialog" aria-modal="true" aria-labelledby="costModalTitle">
+    <div class="day-modal-head">
+      <div>
+        <h3 id="costModalTitle">Confirmar analisi manual</h3>
+        <div id="costModalBody" style="color: var(--text-dim); font-size: 13px; line-height: 1.6;"></div>
+      </div>
+      <button id="costModalClose" aria-label="Tancar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div style="display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-4);">
+      <button id="costModalCancel" class="push-btn">Cancel·lar</button>
+      <button id="costModalConfirm" class="push-btn" style="color: var(--buy); border-color: var(--buy);">Confirmar i executar</button>
+    </div>
+  </div>
+</div>
+
+<footer>Dades generades pel pipeline TradingBot. Actualitzacio automatica cada <span id="refreshSecs">45</span>s.</footer>
+
+<script>
+// Respect prefers-reduced-motion for the JS-driven parts too (CSS transitions/
+// animations are already neutralised globally above) -- number tweening below
+// jumps straight to the target value instead of running its own rAF loop.
+const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Where the published data files (signals.csv, positions.json, ...) are read
+// from. On GitHub Pages they sit next to this page. Anywhere else (the Vercel
+// copy) they're read straight from the repo, so a VPS results push updates the
+// dashboard without a new deployment -- that Vercel project ignores those
+// commits. raw.githubusercontent.com may serve a copy up to ~5 min old.
+const DATA_BASE = location.hostname.endsWith('github.io')
+  ? ''
+  : 'https://raw.githubusercontent.com/guiilleeee/TradingBotPapin/main/docs/';
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+// ============================================================== glossary ===
+// Single source of truth: both the Significats tab and every inline <span
+// class="term"> elsewhere in this page read from GLOSSARY, so a definition is
+// never duplicated or allowed to drift between the two places it appears.
+const GLOSSARY = {
+  'stop-loss': "Preu al qual una posicio es tanca automaticament si el mercat va en contra nostra, per limitar la perdua.",
+  'take-profit': "Preu objectiu al qual una posicio guanyadora es tanca automaticament per assegurar el benefici.",
+  'rsi': "Relative Strength Index: indicador de 0 a 100 que mesura si un actiu esta sobrecomprat (per sobre de 70) o sobrevenut (per sota de 30).",
+  'sma': "Simple Moving Average: mitjana mobil del preu de tancament durant un nombre fix de sessions, suavitza el soroll de curt termini.",
+  'spot': "Compra o venda de l'actiu real, sense apalancament ni derivats, amb lliurament immediat.",
+  'confidence': "Grau de seguretat que el propi model assigna a la seva decisio, de 0 (gens segur) a 1 (totalment segur).",
+  'circuit breaker': "Mecanisme de seguretat que atura les operacions per la resta del dia si la perdua realitzada supera un limit fixat.",
+  'hold': "Accio de no fer res: mantenir la posicio actual sense comprar ni vendre.",
+  'buy': "Accio de comprar l'actiu.",
+  'sell': "Accio de vendre l'actiu.",
+  'override': "Quan el gestor de risc modifica o bloqueja la decisio original del model per aplicar una regla de seguretat.",
+  'simulacio': "Mode de prova: les operacions es registren pero no es fa cap ordre real ni es mou diner de veritat.",
+  'real': "Mode en actiu: les ordres s'executen de veritat contra el broker o l'exchange, amb diner real.",
+  'nr': "\"No hi ha registre\": no hi ha prou historial de preu per calcular aquest retorn (per exemple, un actiu que cotitza fa poc).",
+  'p&l no realitzat': "Guany o perdua d'una posicio oberta, calculat al preu actual pero encara no cobrat.",
+  'p&l realitzat': "Guany o perdua ja efectiu, despres de tancar una posicio.",
+  'patrimoni total': "Valor total del compte: efectiu mes el valor de mercat de totes les posicions obertes.",
+};
+
+function term(word, label) {
+  label = label || word;
+  // data-term round-trips through el.dataset.term on read, which the browser
+  // HTML-decodes automatically -- so the attribute value must be properly
+  // entity-escaped here (glossary keys like "p&l realitzat" contain a literal
+  // "&") for the write side to match.
+  const safeWord = String(word).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return `<span class="term" data-term="${safeWord}">${label}</span>`;
+}
+
+function capitalize(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// Categorised purely for the Significats tab's layout -- GLOSSARY itself stays
+// a flat, single source of truth for definitions (read by both this tab and
+// every inline term() elsewhere), so a category is just "which section this
+// key's card renders in", never a second place its text could drift.
+const GLOSSARY_CATEGORIES = [
+  { name: 'Indicadors tecnics', icon: 'i-up', terms: ['rsi', 'sma'] },
+  { name: 'Gestio de risc', icon: 'i-shield', terms: ['stop-loss', 'take-profit', 'circuit breaker', 'confidence', 'override'] },
+  { name: 'Accions i mercat', icon: 'i-wallet', terms: ['buy', 'sell', 'hold', 'spot'] },
+  { name: 'Resultats i mode', icon: 'i-bolt', terms: ['simulacio', 'real', 'nr', 'p&l no realitzat', 'p&l realitzat', 'patrimoni total'] },
+];
+
+function renderGlossaryTab() {
+  // Defensive: a GLOSSARY key added later without being slotted into a category
+  // above still has to show up somewhere, not silently vanish from the tab.
+  const categorised = new Set(GLOSSARY_CATEGORIES.flatMap(c => c.terms));
+  const leftover = Object.keys(GLOSSARY).filter(k => !categorised.has(k));
+  const categories = leftover.length
+    ? [...GLOSSARY_CATEGORIES, { name: 'Altres', icon: 'i-clock', terms: leftover }]
+    : GLOSSARY_CATEGORIES;
+
+  const list = document.getElementById('glossaryList');
+  list.innerHTML = categories.map(cat => `
+    <div class="gloss-category" data-gloss-category>
+      <h3 class="gloss-cat-header"><svg class="icon"><use href="#${cat.icon}"/></svg>${cat.name}</h3>
+      <div class="gloss-terms">
+        ${cat.terms.map(k => `
+          <div class="gloss-card" data-gloss-card data-search="${escapeHtml(k + ' ' + GLOSSARY[k]).toLowerCase()}">
+            <div class="gloss-term-heading mono" id="term-${escapeHtml(k)}">${escapeHtml(k)}</div>
+            <p class="gloss-def">${GLOSSARY[k]}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function wireGlossarySearch() {
+  const input = document.getElementById('glossarySearch');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll('[data-gloss-card]').forEach(card => {
+      card.hidden = !(!q || card.dataset.search.includes(q));
+    });
+    document.querySelectorAll('[data-gloss-category]').forEach(cat => {
+      const anyVisible = Array.from(cat.querySelectorAll('[data-gloss-card]')).some(c => !c.hidden);
+      cat.hidden = !anyVisible;
+    });
+  });
+}
+
+(function wireTermPopover() {
+  const pop = document.getElementById('termPopover');
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('.term');
+    if (!el) { pop.classList.remove('visible'); return; }
+    const key = el.dataset.term;
+    const def = GLOSSARY[key];
+    if (!def) return;
+    pop.innerHTML = `<b>${key}</b>${def}`;
+    const rect = el.getBoundingClientRect();
+    const top = Math.min(rect.bottom + 6, window.innerHeight - 100);
+    const left = Math.min(rect.left, window.innerWidth - 300);
+    pop.style.top = top + 'px';
+    pop.style.left = Math.max(8, left) + 'px';
+    pop.classList.add('visible');
+    e.stopPropagation();
+  });
+})();
+
+// ================================================================== tabs ===
+function moveTabIndicator(btn) {
+  const nav = document.getElementById('tabsNav');
+  const indicator = document.getElementById('tabIndicator');
+  const navRect = nav.getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+  indicator.style.left = (btnRect.left - navRect.left) + 'px';
+  indicator.style.width = btnRect.width + 'px';
+}
+
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    moveTabIndicator(btn);
+  });
+});
+window.addEventListener('resize', () => {
+  const active = document.querySelector('nav.tabs button.active');
+  if (active) moveTabIndicator(active);
+});
+
+// ================================================================== CSV  ===
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function fmtMoney(n) {
+  return isFinite(n) ? '$' + n.toLocaleString('ca-ES', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) : '—';
+}
+function fmtMoneySigned(n) {
+  if (!isFinite(n)) return '—';
+  return (n < 0 ? '-' : '+') + '$' + Math.abs(n).toLocaleString('ca-ES', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+}
+function fmtPct(n, digits) {
+  digits = digits === undefined ? 2 : digits;
+  if (n === null || n === undefined || !isFinite(n)) return `<b class="nr mono">${term('nr', 'NR')}</b>`;
+  const cls = n > 0 ? 'pos' : n < 0 ? 'neg' : '';
+  return `<b class="${cls} mono">${n >= 0 ? '+' : ''}${n.toFixed(digits)}%</b>`;
+}
+
+// ======================================================== number tweening ==
+// Numbers that update (equity, P&L, holdings) count/tween to their new value
+// instead of snapping instantly. State lives here (not in the DOM) because the
+// holdings list and table are fully re-rendered from scratch on every refresh,
+// not diffed -- keying the "previous value" cache by a stable id sidesteps that.
+const _prevValues = Object.create(null);
+const NUMBER_FORMATTERS = {
+  money: fmtMoney,
+  moneySigned: fmtMoneySigned,
+  int: v => Math.round(v).toLocaleString('ca-ES'),
+};
+
+function tweenNumber(el, key, toValue, formatterKey, duration) {
+  if (!el || !isFinite(toValue)) return;
+  duration = duration || 520;
+  const format = NUMBER_FORMATTERS[formatterKey];
+  const from = key in _prevValues ? _prevValues[key] : toValue;
+  _prevValues[key] = toValue;
+
+  if (REDUCE_MOTION || from === toValue) {
+    el.textContent = format(toValue);
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+    el.textContent = format(from + (toValue - from) * eased);
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// A generic helper for numbers embedded inside innerHTML-rendered blocks (the
+// holdings list): render with data-anim/data-target/data-fmt placeholders, then
+// wire them up in one pass right after insertion.
+function wireAnimatedNumbers(container) {
+  container.querySelectorAll('[data-anim]').forEach(el => {
+    const raw = parseFloat(el.dataset.target);
+    tweenNumber(el, el.dataset.anim, raw, el.dataset.fmt, el.dataset.dur ? +el.dataset.dur : undefined);
+  });
+}
+
+// ============================================================ equity curve =
+// Monotone cubic interpolation (Fritsch-Carlson) -- smooth through the points
+// without the overshoot a plain Catmull-Rom spline would introduce, which
+// matters here: an overshoot on a flat equity curve would draw a fake bump.
+function monotoneTangents(xs, ys) {
+  const n = xs.length;
+  const d = [];
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  const m = new Array(n);
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = (d[i - 1] * d[i] <= 0) ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i];
+    const s = a * a + b * b;
+    if (s > 9) {
+      const tau = 3 / Math.sqrt(s);
+      m[i] = tau * a * d[i];
+      m[i + 1] = tau * b * d[i];
+    }
+  }
+  return m;
+}
+
+function monotonePath(xs, ys) {
+  const m = monotoneTangents(xs, ys);
+  let d = `M ${xs[0].toFixed(2)},${ys[0].toFixed(2)}`;
+  for (let i = 0; i < xs.length - 1; i++) {
+    const dx = (xs[i + 1] - xs[i]) / 3;
+    const c1x = xs[i] + dx, c1y = ys[i] + m[i] * dx;
+    const c2x = xs[i + 1] - dx, c2y = ys[i + 1] - m[i + 1] * dx;
+    d += ` C ${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${xs[i + 1].toFixed(2)},${ys[i + 1].toFixed(2)}`;
+  }
+  return d;
+}
+
+let curveState = { points: [], xs: [], ys: [], W: 680, H: 160 };
+let equityCurveDrawnOnce = false;
+
+// ISO timestamp -> epoch ms, or null. Python writes microseconds; trim to the
+// milliseconds every browser's Date parser accepts.
+function parseTs(value) {
+  if (!value) return null;
+  const ms = Date.parse(String(value).replace(/(\.\d{3})\d+/, '$1'));
+  return isFinite(ms) ? ms : null;
+}
+
+// Set by loadAll(). Live mode draws the curve only from the account's first real
+// funding (benchmark.json -> equity_curve_start); everything before it was the
+// $1,000 simulation fallback, not a real drawdown.
+let CURVE_CTX = { isLive: false, startMs: null };
+
+function renderEquityCurve(data) {
+  const svg = document.getElementById('equityCurve');
+  const note = document.getElementById('eqEmpty');
+  const clear = (msg) => {
+    svg.innerHTML = '';
+    curveState = { points: [], xs: [], ys: [], W: 680, H: 160 };
+    note.textContent = msg || '';
+    note.hidden = !msg;
+  };
+
+  if (CURVE_CTX.isLive && CURVE_CTX.startMs === null) {
+    clear("El compte encara no te fons: la corba comenca amb el primer diposit.");
+    return;
+  }
+  const points = data
+    .filter(r => !CURVE_CTX.isLive || (parseTs(r.timestamp) || 0) >= CURVE_CTX.startMs)
+    .map(r => ({ t: r.timestamp, v: parseFloat(r.account_equity_usd) }))
+    .filter(p => isFinite(p.v));
+  if (points.length < 2) {
+    clear(CURVE_CTX.isLive ? "La corba es dibuixara a partir del segon cicle despres del diposit." : '');
+    return;
+  }
+  note.hidden = true;
+
+  const W = 680, H = 160, PAD_X = 6, PAD_Y = 12;
+  const values = points.map(p => p.v);
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = (max - min) || 1;
+  const xs = points.map((_, i) => PAD_X + (i / (points.length - 1)) * (W - PAD_X * 2));
+  const ys = points.map(p => H - PAD_Y - ((p.v - min) / span) * (H - PAD_Y * 2));
+
+  curveState = { points, xs, ys, W, H };
+
+  const linePath = monotonePath(xs, ys);
+  const areaPath = `${linePath} L ${xs[xs.length - 1].toFixed(2)},${H} L ${xs[0].toFixed(2)},${H} Z`;
+  const rising = values[values.length - 1] >= values[0];
+  const strokeHex = rising ? '#3ddc84' : '#ff5c72';
+
+  svg.innerHTML = `
+    <defs><linearGradient id="eqFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${strokeHex}" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="${strokeHex}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path class="eq-area" d="${areaPath}" fill="url(#eqFill)" stroke="none"/>
+    <path class="eq-line" d="${linePath}" fill="none" stroke="${strokeHex}" stroke-width="2.25" vector-effect="non-scaling-stroke"/>
+    <circle class="eq-dot" r="4" fill="${strokeHex}" style="display:none"/>
+  `;
+
+  // Draw-in animation only on the very first successful render (page load) --
+  // redoing it on every 45s refresh would be motion for motion's sake, not the
+  // "sparingly" this pass asks for.
+  if (!equityCurveDrawnOnce && !REDUCE_MOTION) {
+    const lineEl = svg.querySelector('.eq-line');
+    const len = lineEl.getTotalLength();
+    lineEl.style.strokeDasharray = String(len);
+    lineEl.style.strokeDashoffset = String(len);
+    lineEl.getBoundingClientRect(); // force reflow so the transition below applies
+    lineEl.style.transition = `stroke-dashoffset ${560}ms var(--ease)`;
+    requestAnimationFrame(() => { lineEl.style.strokeDashoffset = '0'; });
+  }
+  equityCurveDrawnOnce = true;
+}
+
+// Hover tooltip: listeners attached once (the <svg> node itself survives every
+// re-render, only its children are replaced), reading live state from
+// `curveState` so they always reflect the latest data.
+(function wireEquityTooltip() {
+  const svg = document.getElementById('equityCurve');
+  const tooltip = document.getElementById('eqTooltip');
+
+  function handleMove(evt) {
+    const { points, xs, ys, W } = curveState;
+    if (!points.length) return;
+    const dot = svg.querySelector('.eq-dot');
+    if (!dot) return;
+
+    const rect = svg.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const relX = ((clientX - rect.left) / rect.width) * W;
+
+    let idx = 0, best = Infinity;
+    for (let i = 0; i < xs.length; i++) {
+      const dist = Math.abs(xs[i] - relX);
+      if (dist < best) { best = dist; idx = i; }
+    }
+
+    dot.setAttribute('cx', xs[idx]);
+    dot.setAttribute('cy', ys[idx]);
+    dot.style.display = 'block';
+
+    const p = points[idx];
+    const date = new Date(p.t);
+    const dateLabel = isNaN(date)
+      ? (p.t || '').slice(0, 16).replace('T', ' ')
+      : date.toLocaleString('ca-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+    tooltip.innerHTML = `<b class="mono">${fmtMoney(p.v)}</b><span>${dateLabel}</span>`;
+    tooltip.style.display = 'block';
+    const left = (xs[idx] / W) * rect.width;
+    tooltip.style.left = Math.min(Math.max(left, 44), rect.width - 44) + 'px';
+  }
+
+  function handleLeave() {
+    const dot = svg.querySelector('.eq-dot');
+    if (dot) dot.style.display = 'none';
+    tooltip.style.display = 'none';
+  }
+
+  svg.addEventListener('mousemove', handleMove);
+  svg.addEventListener('mouseleave', handleLeave);
+  svg.addEventListener('touchmove', handleMove, { passive: true });
+  svg.addEventListener('touchend', handleLeave);
+})();
+
+// ========================================================= SPY benchmark ==
+// benchmark.json (benchmark.py): one point per cycle, bot equity and the S&P 500
+// ETF (SPY) both rebased to 0% at the first live trade. One shared % axis --
+// never two scales. The SVG is drawn at its real pixel size (no stretched
+// viewBox), so text keeps its size and the plot is tall enough to read.
+let benchState = { points: [], xs: [], yBot: [], yRef: [], W: 680, H: 240 };
+let benchPayload = null;
+
+function fmtPct(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '%'; }
+
+// 3-6 round tick values covering [min, max] (steps of 1/2/5 x 10^n percent).
+function niceTicks(min, max) {
+  const span = (max - min) || 1;
+  const raw = span / 5;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  const ticks = [];
+  for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-6; v += step) ticks.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+  return { ticks, step };
+}
+
+const BENCH_DAY = new Intl.DateTimeFormat('ca-ES', {
+  timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+});
+const BENCH_DAY_ONLY = new Intl.DateTimeFormat('ca-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit' });
+
+function benchFootnote(payload, sym) {
+  const base = 'Rendiment acumulat des de la primera operacio real, tots dos a 0% en aquell moment. ' +
+    'Els dipositos o retirades de capital es comptarien com a rendiment del bot. ' +
+    (sym === 'SPY' ? "Referencia: SPY (ETF de l'S&P 500); abans era QQQ." : `Referencia: ${escapeHtml(sym)}.`);
+  const notes = [];
+  if (payload.benchmark_rebased && payload.baseline) {
+    const d = BENCH_DAY_ONLY.format(new Date(payload.baseline.t));
+    notes.push(`No hi ha historic de ${escapeHtml(sym)} des de la primera operacio: la linia de ${escapeHtml(sym)} comenca a 0% el ${d}, no el primer dia.`);
+  } else if (payload.benchmark_backfilled) {
+    notes.push(`Els cicles anteriors al canvi de referencia es van calcular amb els preus horaris reals de ${escapeHtml(sym)}; l'historic de QQQ es conserva.`);
+  }
+  return base + (notes.length ? ' ' + notes.join(' ') : '');
+}
+
+function renderBenchmark(payload) {
+  benchPayload = payload;
+  const svg = document.getElementById('benchChart');
+  const legend = document.getElementById('benchLegend');
+  const note = document.getElementById('benchNote');
+  const points = (payload && payload.points) || [];
+  const sym = (payload && payload.benchmark_symbol) || 'SPY';
+  const title = document.getElementById('benchTitle');
+  if (title) title.textContent = sym === 'SPY' ? 'Rendiment vs SPY (S&P 500)' : `Rendiment vs ${sym}`;
+  svg.setAttribute('aria-label', `Rendiment acumulat del bot comparat amb ${sym}`);
+
+  if (points.length < 2) {
+    benchState.points = [];
+    svg.style.display = 'none';
+    legend.innerHTML = `<div class="empty-note">${
+      payload && payload.first_live_trade_at
+        ? 'Calen almenys dos cicles despres de la primera operacio real per dibuixar la comparativa.'
+        : 'Encara no hi ha cap operacio real: la comparativa amb ' + escapeHtml(sym) + ' comenca a la primera.'
+    }</div>`;
+    if (note) note.textContent = '';
+    return;
+  }
+  svg.style.display = 'block';
+
+  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width || 680));
+  const narrow = W < 520;
+  const H = narrow ? 220 : 240;
+  const PAD_L = 42, PAD_R = narrow ? 44 : 52, PAD_T = 12, PAD_B = 22;
+  const bot = points.map(p => p.bot_pct), ref = points.map(p => p.benchmark_pct);
+  let lo = Math.min(0, ...bot, ...ref), hi = Math.max(0, ...bot, ...ref);
+  const pad = ((hi - lo) || 1) * 0.1;
+  lo -= pad; hi += pad;
+  const { ticks } = niceTicks(lo, hi);
+  lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const span = (hi - lo) || 1;
+
+  const times = points.map(p => new Date(p.t).getTime());
+  const t0 = times[0], t1 = times[times.length - 1], tSpan = (t1 - t0) || 1;
+  const plotW = W - PAD_L - PAD_R;
+  const xs = times.map(t => PAD_L + ((t - t0) / tSpan) * plotW);
+  const y = v => PAD_T + (1 - (v - lo) / span) * (H - PAD_T - PAD_B);
+  const yBot = bot.map(y), yRef = ref.map(y);
+  benchState = { points, xs, yBot, yRef, W, H };
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.style.height = H + 'px';
+
+  const decimals = ticks.length > 1 && Math.abs(ticks[1] - ticks[0]) < 1 ? 1 : 0;
+  const grid = ticks.map(v => {
+    const gy = y(v).toFixed(1);
+    const isZero = v === 0;
+    return `<line x1="${PAD_L}" x2="${W - PAD_R}" y1="${gy}" y2="${gy}" stroke="${isZero ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.08)'}" stroke-width="1"${isZero ? '' : ' stroke-dasharray="2 4"'}/>` +
+      `<text x="${PAD_L - 6}" y="${(+gy + 3.5).toFixed(1)}" text-anchor="end" class="bench-axis">${(v > 0 ? '+' : '') + v.toFixed(decimals)}%</text>`;
+  }).join('');
+
+  // X labels: first day, middle, last day (Europe/Madrid).
+  const xLabel = (t, anchor, x) => `<text x="${x.toFixed(1)}" y="${H - 5}" text-anchor="${anchor}" class="bench-axis">${BENCH_DAY_ONLY.format(new Date(t))}</text>`;
+  const xAxis = xLabel(t0, 'start', PAD_L) + xLabel(t0 + tSpan / 2, 'middle', PAD_L + plotW / 2) + xLabel(t1, 'end', PAD_L + plotW);
+
+  const lastBot = bot[bot.length - 1], lastRef = ref[ref.length - 1];
+  // End labels, nudged apart when the two lines finish close together.
+  let lb = yBot[yBot.length - 1], lr = yRef[yRef.length - 1];
+  if (Math.abs(lb - lr) < 12) { const mid = (lb + lr) / 2, up = lb <= lr ? -6 : 6; lb = mid + up; lr = mid - up; }
+  const lx = xs[xs.length - 1] + 6;
+
+  svg.innerHTML = `
+    ${grid}${xAxis}
+    <path d="${monotonePath(xs, yRef)}" fill="none" stroke="var(--bench-ref)" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="${monotonePath(xs, yBot)}" fill="none" stroke="var(--bench-bot)" stroke-width="2" stroke-linejoin="round"/>
+    <text x="${lx.toFixed(1)}" y="${(lb + 3.5).toFixed(1)}" fill="var(--bench-bot)" class="bench-end">${fmtPct(lastBot)}</text>
+    <text x="${lx.toFixed(1)}" y="${(lr + 3.5).toFixed(1)}" fill="var(--bench-ref-text)" class="bench-end">${fmtPct(lastRef)}</text>
+    <line class="bench-cross" y1="${PAD_T}" y2="${H - PAD_B}" stroke="rgba(255,255,255,.22)" stroke-width="1" style="display:none"/>
+    <circle class="bench-dot-q" r="3.5" fill="var(--bench-ref)" stroke="var(--panel)" stroke-width="1.5" style="display:none"/>
+    <circle class="bench-dot-b" r="4" fill="var(--bench-bot)" stroke="var(--panel)" stroke-width="1.5" style="display:none"/>
+  `;
+
+  const swatch = (color, w) =>
+    `<svg viewBox="0 0 18 6"><line x1="0" x2="18" y1="3" y2="3" stroke="${color}" stroke-width="${w}"/></svg>`;
+  legend.innerHTML = `
+    <span class="key">${swatch('var(--bench-bot)', 2.4)}Bot <b class="mono">${fmtPct(lastBot)}</b></span>
+    <span class="key">${swatch('var(--bench-ref)', 1.2)}${escapeHtml(sym)} <b class="mono">${fmtPct(lastRef)}</b></span>
+    <span class="key">Diferencia <b class="mono">${fmtPct(lastBot - lastRef)}</b></span>`;
+  if (note) note.textContent = benchFootnote(payload, sym);
+}
+
+(function wireBenchTooltip() {
+  const svg = document.getElementById('benchChart');
+  const tooltip = document.getElementById('benchTooltip');
+
+  function handleMove(evt) {
+    const { points, xs, yBot, yRef, W } = benchState;
+    if (!points.length) return;
+    const rect = svg.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const relX = ((clientX - rect.left) / rect.width) * W;
+    let idx = 0, best = Infinity;
+    for (let i = 0; i < xs.length; i++) {
+      const d = Math.abs(xs[i] - relX);
+      if (d < best) { best = d; idx = i; }
+    }
+    const cross = svg.querySelector('.bench-cross');
+    cross.setAttribute('x1', xs[idx]); cross.setAttribute('x2', xs[idx]); cross.style.display = 'block';
+    const db = svg.querySelector('.bench-dot-b'), dq = svg.querySelector('.bench-dot-q');
+    db.setAttribute('cx', xs[idx]); db.setAttribute('cy', yBot[idx]); db.style.display = 'block';
+    dq.setAttribute('cx', xs[idx]); dq.setAttribute('cy', yRef[idx]); dq.style.display = 'block';
+
+    const p = points[idx];
+    const date = new Date(p.t);
+    const label = isNaN(date) ? (p.t || '').slice(0, 16).replace('T', ' ') : BENCH_DAY.format(date);
+    const sym = (benchPayload && benchPayload.benchmark_symbol) || 'SPY';
+    const diff = p.bot_pct - p.benchmark_pct;
+    tooltip.innerHTML = `
+      <span>${label}</span>
+      <div class="bench-tip-row"><i style="background:var(--bench-bot)"></i>Bot <b class="mono">${fmtPct(p.bot_pct)}</b></div>
+      <div class="bench-tip-row"><i style="background:var(--bench-ref)"></i>${escapeHtml(sym)} <b class="mono">${fmtPct(p.benchmark_pct)}</b></div>
+      <div class="bench-tip-row"><i style="background:transparent"></i>Diferencia <b class="mono">${fmtPct(diff)}</b></div>`;
+    tooltip.style.display = 'block';
+    const left = (xs[idx] / W) * rect.width;
+    tooltip.style.left = Math.min(Math.max(left, 70), rect.width - 70) + 'px';
+    tooltip.style.top = svg.offsetTop + 'px';
+  }
+
+  function handleLeave() {
+    svg.querySelectorAll('.bench-cross, .bench-dot-b, .bench-dot-q').forEach(el => { el.style.display = 'none'; });
+    tooltip.style.display = 'none';
+  }
+
+  svg.addEventListener('mousemove', handleMove);
+  svg.addEventListener('mouseleave', handleLeave);
+  svg.addEventListener('touchmove', handleMove, { passive: true });
+  svg.addEventListener('touchend', handleLeave);
+
+  // The chart is drawn at pixel size, so it must be redrawn when the width changes.
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (benchPayload) renderBenchmark(benchPayload); }, 120);
+  });
+})();
+
+// =============================================================== holdings ==
+const RETURN_WINDOWS = [
+  ['return_1w_pct', '1s'], ['return_1m_pct', '1m'], ['return_6m_pct', '6m'],
+  ['return_1y_pct', '1a'], ['return_3y_pct', '3a'], ['return_6y_pct', '6a'],
+];
+
+// A tiny inline sparkline from data already on the page (signals.csv logs
+// current_price whenever a cycle evaluates a symbol, and every held symbol is
+// evaluated on every cycle -- see funnel.py). No new backend call, no new export.
+function sparkline(values, colorVar) {
+  if (values.length < 2) return '';
+  const w = 56, h = 22, pad = 2;
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = (max - min) || 1;
+  const pts = values.map((v, i) => {
+    const x = pad + (i / (values.length - 1)) * (w - 2 * pad);
+    const y = h - pad - ((v - min) / span) * (h - 2 * pad);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${colorVar}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function sanitizeId(symbol) {
+  return symbol.replace(/[^A-Za-z0-9]/g, '_');
+}
+
+function renderHoldings(positions, priceSeriesBySymbol) {
+  const el = document.getElementById('holdings');
+  if (!positions || !positions.length) {
+    el.innerHTML = `<div class="empty-note">No hi ha cap posicio oberta actualment.</div>`;
+    return;
+  }
+
+  el.innerHTML = positions.map(p => {
+    const id = sanitizeId(p.symbol);
+    const invested = p.qty * p.avg_entry_price;
+    const hasPnl = p.unrealized_pnl_usd !== null && p.unrealized_pnl_usd !== undefined;
+    const currentValue = hasPnl ? invested + p.unrealized_pnl_usd : null;
+    const pnlCls = hasPnl ? (p.unrealized_pnl_usd > 0 ? 'pos' : p.unrealized_pnl_usd < 0 ? 'neg' : '') : '';
+    const sparkColor = pnlCls === 'pos' ? 'var(--buy)' : pnlCls === 'neg' ? 'var(--sell)' : 'var(--muted)';
+
+    const returns = RETURN_WINDOWS.map(([key, label]) => `
+      <div class="r"><span>${label}</span>${fmtPct(p[key], 1)}</div>
+    `).join('');
+
+    const valueLine = currentValue !== null
+      ? `${fmtMoney(invested)} invertits &rarr; <b class="mono" data-anim="hold:${id}:value" data-target="${currentValue}" data-fmt="money">${fmtMoney(currentValue)}</b> ara`
+      : `${fmtMoney(invested)} invertits`;
+
+    const series = (priceSeriesBySymbol[p.symbol] || []);
+    const sparkHtml = sparkline(series, sparkColor);
+
+    const pctHtml = (p.unrealized_pnl_pct !== null && p.unrealized_pnl_pct !== undefined)
+      ? `<b class="${pnlCls} mono" data-anim="hold:${id}:pct" data-target="${p.unrealized_pnl_pct}" data-fmt="pctSignedInline">${(p.unrealized_pnl_pct >= 0 ? '+' : '') + p.unrealized_pnl_pct.toFixed(2)}%</b>`
+      : `<b class="mono">&mdash;</b>`;
+    const usdHtml = hasPnl
+      ? `<span class="mono" data-anim="hold:${id}:usd" data-target="${p.unrealized_pnl_usd}" data-fmt="moneySigned">${fmtMoneySigned(p.unrealized_pnl_usd)}</span>`
+      : '';
+
+    return `
+      <div class="holding ${pnlCls}">
+        <div>
+          <div class="head"><span class="sym">${escapeHtml(p.symbol)}</span><span class="ac">${escapeHtml(p.asset_class)}</span></div>
+          <div class="value">${valueLine}</div>
+        </div>
+        <div class="pnl">
+          ${sparkHtml}
+          <div class="pnl-figures">
+            <span class="pnl-label">${term('p&l no realitzat', 'P&amp;L no realitzat')}</span>
+            ${pctHtml}
+            ${usdHtml}
+          </div>
+        </div>
+        <div class="returns">${returns}</div>
+      </div>
+    `;
+  }).join('');
+
+  wireAnimatedNumbers(el);
+}
+NUMBER_FORMATTERS.pctSignedInline = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+
+// =============================================================== clocks ====
+// Only shown for asset classes actually held right now, read fresh from
+// positions.json every time it refreshes -- not a fixed set of markets.
+function nyseStatus(now) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric',
+    hour12: false, weekday: 'short',
+  }).formatToParts(now).reduce((acc, p) => (acc[p.type] = p.value, acc), {});
+  const minutes = parseInt(parts.hour, 10) * 60 + parseInt(parts.minute, 10);
+  const isWeekday = !['Sat', 'Sun'].includes(parts.weekday);
+  // 9:30-16:00 ET. Holidays are not modeled -- an acceptable gap for a clock widget.
+  const open = isWeekday && minutes >= 9 * 60 + 30 && minutes < 16 * 60;
+  const label = new Intl.DateTimeFormat('ca-ES', {
+    timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(now);
+  return { open, label };
+}
+
+function renderClocks(positions) {
+  const el = document.getElementById('clocks');
+  const hasEquity = (positions || []).some(p => p.asset_class === 'equity');
+  const now = new Date();
+  const chips = [];
+
+  if (hasEquity) {
+    const nyse = nyseStatus(now);
+    chips.push(`<div class="clock"><svg class="icon"><use href="#i-clock"/></svg><span class="dot ${nyse.open ? 'open' : 'closed'}"></span><span class="label">NYSE</span><b class="mono">${nyse.label}</b></div>`);
+  }
+  el.innerHTML = chips.join('');
+}
+
+// ============================================================= cycles ======
+// The VPS timer (deploy/systemd/tradingbot-cycle.timer): two slots in New York
+// time -- so they follow US daylight saving on their own -- and one in UTC.
+// Presentation only: nothing here triggers a run.
+const CYCLE_SLOTS = [
+  { h: 10, m: 45, tz: 'America/New_York', tzLabel: 'ET' },
+  { h: 13, m: 30, tz: 'America/New_York', tzLabel: 'ET' },
+  { h: 2, m: 0, tz: 'UTC', tzLabel: 'UTC' },
+];
+// A run belongs to a slot if it starts within 75 min of it (a cycle can wait up
+// to an hour for the VPS lock). Data older than 30 min means the VPS may be down.
+const SLOT_WINDOW_MS = 75 * 60000;
+const STALE_MS = 30 * 60000;
+
+let JOB_STATUS = null;          // docs/job_status.json, once loaded
+let DATA_GENERATED_MS = null;   // newest generated_at across the published files
+
+function partsIn(tz, ms, withTime) {
+  const opts = { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' };
+  if (withTime) Object.assign(opts, { hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return new Intl.DateTimeFormat('en-US', opts).formatToParts(new Date(ms))
+    .reduce((acc, p) => (acc[p.type] = p.value, acc), {});
+}
+function tzOffsetMs(ms, tz) {
+  const p = partsIn(tz, ms, true);
+  const wall = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  return wall - Math.floor(ms / 1000) * 1000;
+}
+// The instant at which it is h:m on calendar day (y, mo, d) in `tz`.
+function zonedTime(y, mo, d, h, m, tz) {
+  const wall = Date.UTC(y, mo, d, h, m);
+  const first = wall - tzOffsetMs(wall, tz);
+  return wall - tzOffsetMs(first, tz);   // second pass settles a DST boundary
+}
+function slotTimes(slot, nowMs) {
+  const p = partsIn(slot.tz, nowMs, false);
+  const occ = [];
+  for (let off = -2; off <= 1; off++) occ.push(zonedTime(+p.year, +p.month - 1, +p.day + off, slot.h, slot.m, slot.tz));
+  occ.sort((a, b) => a - b);
+  return { last: [...occ].reverse().find(t => t <= nowMs), next: occ.find(t => t > nowMs) };
+}
+
+function fmtHMS(ms) {
+  ms = Math.max(0, ms);
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+function fmtLocalTime(ms) {
+  return new Intl.DateTimeFormat('ca-ES', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+}
+function fmtDuration(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(total / 60), s = total % 60;
+  return m ? `${m}m ${s}s` : `${s}s`;
+}
+function relativeDay(ms, nowMs) {
+  const key = t => new Date(t).toLocaleDateString('sv-SE');
+  if (key(ms) === key(nowMs)) return 'avui';
+  if (key(ms) === key(nowMs - 86400000)) return 'ahir';
+  return new Date(ms).toLocaleDateString('ca-ES');
+}
+
+function slotStatus(lastMs, nowMs) {
+  const runs = JOB_STATUS ? JOB_STATUS.runs
+    .filter(r => r && r.job === 'cycle')
+    .map(r => Object.assign({}, r, { s: parseTs(r.started_at), f: parseTs(r.finished_at) }))
+    .filter(r => r.s !== null) : [];
+  // No record at all, or a slot from before tracking began: say so, rather than
+  // claiming it never ran.
+  if (!runs.length || lastMs + SLOT_WINDOW_MS < Math.min(...runs.map(r => r.s))) {
+    return { cls: 'unknown', html: 'Sense registre per a aquest cicle' };
+  }
+  const run = runs.filter(r => r.s >= lastMs && r.s < lastMs + SLOT_WINDOW_MS).pop();
+  const day = relativeDay(lastMs, nowMs);
+  if (run && run.status === 'ok') {
+    const dur = run.f !== null ? ` · ${fmtDuration(run.f - run.s)}` : '';
+    return { cls: 'ok', html: `&#10003; Completat ${day} ${fmtLocalTime(run.f || run.s)}${dur}` };
+  }
+  if (run) {
+    const stage = run.stage === 'pytest' ? 'tests' : 'cicle';
+    const err = run.error ? `<span class="err">${escapeHtml(run.error)}</span>` : '';
+    return { cls: 'failed', html: `&#10007; Ha fallat ${day} ${fmtLocalTime(run.f || run.s)} · ${stage}${err}` };
+  }
+  if (nowMs < lastMs + SLOT_WINDOW_MS) return { cls: 'running', html: '&#9679; En curs o pendent' };
+  return { cls: 'missed', html: `&#9888; No s'ha executat ${day}` };
+}
+
+function renderCycles(nowMs) {
+  const rows = document.getElementById('cycleRows');
+  if (!rows) return;
+  rows.innerHTML = CYCLE_SLOTS.map(slot => {
+    const { last, next } = slotTimes(slot, nowMs);
+    const pct = ((nowMs - last) / (next - last)) * 100;
+    const st = slotStatus(last, nowMs);
+    const slotLabel = `${String(slot.h).padStart(2, '0')}:${String(slot.m).padStart(2, '0')} ${slot.tzLabel}`;
+    return `<div class="cycle-row">
+      <div class="ring" style="--pct:${pct.toFixed(1)}"></div>
+      <div class="cycle-when"><b class="mono">${fmtLocalTime(next)}</b><span>${slotLabel}</span></div>
+      <div class="cycle-status"><span class="st-${st.cls}">${st.html}</span>
+        <span class="next">Proxim en <b class="mono">${fmtHMS(next - nowMs)}</b></span></div>
+    </div>`;
+  }).join('');
+
+  const fresh = document.getElementById('freshness');
+  if (DATA_GENERATED_MS === null) { fresh.textContent = ''; return; }
+  const age = nowMs - DATA_GENERATED_MS;
+  const mins = Math.max(0, Math.floor(age / 60000));
+  const ago = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h ${mins % 60} min`;
+  fresh.className = 'freshness' + (age > STALE_MS ? ' stale' : '');
+  fresh.textContent = age > STALE_MS ? `⚠ Dades de fa ${ago}: el servidor pot estar aturat` : `Dades: fa ${ago}`;
+}
+
+// Header chip: the next cycle across all slots.
+function updateCountdown() {
+  const nowMs = Date.now();
+  const times = CYCLE_SLOTS.map(slot => slotTimes(slot, nowMs));
+  const next = Math.min(...times.map(t => t.next));
+  const prev = Math.max(...times.map(t => t.last));
+  document.getElementById('countdownTime').textContent = fmtHMS(next - nowMs);
+  document.querySelector('#countdown .ring').style.setProperty('--pct', (100 - ((next - nowMs) / (next - prev)) * 100).toFixed(1));
+  renderCycles(nowMs);
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+// ============================================================= main load ===
+const ACTION_ICON = { buy: 'i-up', sell: 'i-down', hold: 'i-minus' };
+
+// Single source of truth for the trigger_reason badge (Analisi tab and the
+// calendar's day-detail modal both use it) -- its own class family, never
+// .mode-chip.REAL/SIMULACIO, which is a different axis (live vs. simulated
+// execution, not why the cycle fired). Falls back to "scheduled" for a blank/
+// unrecognised value, both visually and for the CSS class picked.
+const TRIGGER_REASONS = ['scheduled', 'wake_buy', 'wake_sell', 'manual', 'prefilter'];
+function triggerReasonBadge(triggerReason) {
+  const reason = triggerReason || 'scheduled';
+  const cls = TRIGGER_REASONS.includes(reason) ? reason : 'scheduled';
+  return `<span class="trigger-chip ${cls}">${escapeHtml(reason)}</span>`;
+}
+
+function confidenceBand(c) {
+  if (!isFinite(c)) return null;
+  if (c >= 0.7) return 'high';
+  if (c >= 0.4) return 'mid';
+  return 'low';
+}
+
+function overrideKind(overrideReason) {
+  if (!overrideReason) return null;
+  const lower = overrideReason.toLowerCase();
+  // glossaryTerm is null for an auto-close: "automatic exit" isn't a glossary
+  // entry in its own right (it's just a stop-loss/take-profit firing), so the
+  // bolt icon plus the raw reason text is the whole story there.
+  if (lower.includes('automatic exit')) return { icon: 'i-bolt', iconFill: true, cls: 'auto', glossaryTerm: null };
+  if (lower.includes('circuit breaker')) return { icon: 'i-shield', cls: 'breaker', glossaryTerm: 'circuit breaker' };
+  return { icon: 'i-shield', cls: 'override', glossaryTerm: 'override' };
+}
+
+function renderAnalisi(data) {
+  document.getElementById('rows').innerHTML = data.slice().reverse().map(r => {
+    let headlines = [];
+    try { headlines = JSON.parse(r.recent_headlines || '[]'); } catch (e) { headlines = []; }
+    const headlinesHtml = headlines.length
+      ? `<div class="headlines"><div class="sub-label"><svg class="icon"><use href="#i-news"/></svg>Titulars</div>
+         <ul>${headlines.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul></div>`
+      : '';
+    const positioningHtml = r.market_positioning
+      ? `<div class="positioning"><div class="sub-label"><svg class="icon"><use href="#i-wallet"/></svg>Posicionament</div>${escapeHtml(r.market_positioning)}</div>`
+      : '';
+    const modeChip = r.mode
+      ? `<span class="mode-chip ${r.mode}">${term(r.mode.toLowerCase(), r.mode)}</span>`
+      : '';
+
+    const kind = overrideKind(r.override_reason);
+    const overrideLabel = kind && kind.glossaryTerm
+      ? term(kind.glossaryTerm, capitalize(kind.glossaryTerm)) + ': '
+      : '';
+    const overrideHtml = r.override_reason
+      ? `<div class="override-note ${kind ? kind.cls : ''}">${kind ? `<svg class="icon${kind.iconFill ? ' icon-fill' : ''}"><use href="#${kind.icon}"/></svg>` : ''}<span>${overrideLabel}${escapeHtml(r.override_reason)}</span></div>`
+      : '';
+
+    const action = (r.action || '').toLowerCase();
+    const actionIcon = ACTION_ICON[action];
+    const actionHtml = action
+      ? `<span class="action-cell ${action}">${actionIcon ? `<svg class="icon"><use href="#${actionIcon}"/></svg>` : ''}${term(action, escapeHtml(action))}</span>`
+      : '';
+
+    const conf = r.confidence ? +r.confidence : NaN;
+    const band = confidenceBand(conf);
+    const confHtml = isFinite(conf)
+      ? `${band ? `<span class="conf-dot ${band}"></span>` : ''}<span class="mono">${conf.toFixed(2)}</span>`
+      : '';
+
+    const triggerBadge = r.trigger_reason && r.trigger_reason !== 'scheduled'
+      ? `<span style="margin-top: 4px; display: inline-block;">${triggerReasonBadge(r.trigger_reason)}</span>`
+      : '';
+
+    return `
+    <tr>
+      <td class="mono">${(r.timestamp || '').slice(0, 16).replace('T', ' ')}</td>
+      <td>${escapeHtml(r.symbol || '')}</td>
+      <td>${modeChip}<br>${triggerBadge}</td>
+      <td>${actionHtml}</td>
+      <td class="mono" style="color:var(--muted)">${escapeHtml(r.raw_action || '')}</td>
+      <td>${confHtml}</td>
+      <td class="mono">${r.position_size_pct ? (+r.position_size_pct).toFixed(2) : ''}</td>
+      <td class="mono">${r.current_price ? (+r.current_price).toFixed(2) : ''}</td>
+      <td>${escapeHtml(r.execution_status || '')}</td>
+      <td class="mono">${r.realized_pnl_usd ? (+r.realized_pnl_usd).toFixed(2) : ''}</td>
+      <td class="reason">${overrideHtml}${escapeHtml(r.reasoning || '')}${headlinesHtml}${positioningHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderResum(data, positionsPayload) {
+  const newest = data[data.length - 1];
+  const eq = newest ? parseFloat(newest.account_equity_usd) : NaN;
+  if (isFinite(eq)) {
+    tweenNumber(document.getElementById('equity'), 'equity', eq, 'money');
+  } else {
+    delete _prevValues.equity;
+    document.getElementById('equity').innerHTML = '&mdash;';
+  }
+  tweenNumber(document.getElementById('count'), 'count', data.length, 'int');
+
+  const pnl = data.reduce((s, r) => s + (parseFloat(r.realized_pnl_usd) || 0), 0);
+  const pnlEl = document.getElementById('pnl');
+  tweenNumber(pnlEl, 'pnl', pnl, 'moneySigned');
+  pnlEl.className = 'mono ' + (pnl > 0 ? 'pos' : pnl < 0 ? 'neg' : '');
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayPnl = data
+    .filter(r => (r.timestamp || '').startsWith(todayStr))
+    .reduce((s, r) => s + (parseFloat(r.realized_pnl_usd) || 0), 0);
+  const todayPnlEl = document.getElementById('todayPnl');
+  tweenNumber(todayPnlEl, 'todayPnl', todayPnl, 'moneySigned');
+  todayPnlEl.className = 'mono ' + (todayPnl > 0 ? 'pos' : todayPnl < 0 ? 'neg' : '');
+
+  const trades = data.filter(r => parseFloat(r.realized_pnl_usd) !== 0 && !isNaN(parseFloat(r.realized_pnl_usd)));
+  const wins = trades.filter(r => parseFloat(r.realized_pnl_usd) > 0).length;
+  const winRate = trades.length > 0 ? (wins / trades.length) * 100 : 0;
+  document.getElementById('winRate').textContent = trades.length > 0 ? `${winRate.toFixed(1)}% (${trades.length})` : '—';
+
+  renderEquityCurve(data);
+
+  const isLive = positionsPayload ? !!positionsPayload.is_live : false;
+  const badge = document.getElementById('modeBadge');
+  badge.innerHTML = '<span class="dot"></span>' + (isLive ? term('real', 'REAL') : term('simulacio', 'SIMULACIO'));
+  badge.className = 'mode-badge ' + (isLive ? 'live' : 'sim');
+
+  const positions = positionsPayload ? positionsPayload.positions : [];
+
+  // Per-symbol price history for the holdings sparklines, built from data
+  // already on the page (see the sparkline() comment) -- no extra fetch.
+  const priceSeriesBySymbol = {};
+  for (const p of positions) {
+    priceSeriesBySymbol[p.symbol] = data
+      .filter(r => r.symbol === p.symbol)
+      .map(r => parseFloat(r.current_price))
+      .filter(v => isFinite(v));
+  }
+
+  renderHoldings(positions, priceSeriesBySymbol);
+  renderClocks(positions);
+}
+
+// ============================================================= P&L calendar ==
+// Groups the same per-cycle rows the Analisi tab and the "P&L avui" stat card
+// already read (signals.csv) by close date, so this needs no new data source.
+// A row counts as a "closed trade" the same way the win-rate stat does: a
+// realized_pnl_usd that parses and is non-zero.
+const MONTH_NAMES = ['Gener', 'Febrer', 'Marc', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'];
+const DOW_NAMES = ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg']; // Monday-first
+
+let calendarView = null; // { year, month } (month is 0-11); set on first render
+let DAILY_AGG = {};
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+// Every day on this page is a Europe/Madrid calendar day, the way the owner
+// reads it. Timestamps in signals.csv are UTC, so a close at 23:30 UTC belongs
+// to the next day in Madrid; slicing the string would put it on the wrong one.
+const MADRID_DAY = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+function madridDay(value) {
+  const t = value instanceof Date ? value : new Date(value);
+  return isNaN(t) ? '' : MADRID_DAY.format(t); // 'YYYY-MM-DD'
+}
+const MADRID_TIME = new Intl.DateTimeFormat('ca-ES', {
+  timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false,
+});
+function madridTime(value) {
+  const t = new Date(value);
+  return isNaN(t) ? '' : MADRID_TIME.format(t);
+}
+function madridToday() {
+  const [y, m, d] = madridDay(new Date()).split('-').map(Number);
+  return { year: y, month: m - 1, day: d, str: `${y}-${pad2(m)}-${pad2(d)}` };
+}
+
+// Builds { 'YYYY-MM-DD': { pnl, trades: [row,...], equityOpen } } from the raw
+// CSV rows. equityOpen is the account equity carried over from the previous
+// day's last reading (not that day's own first reading, which would already
+// include part of the day's own movement) -- the closest approximation to
+// "equity at the start of the day" this per-cycle log supports.
+function dailyAggregates(data) {
+  const days = {};
+  const sorted = data.slice().sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+  let lastKnownEquity = null;
+
+  for (const r of sorted) {
+    const day = madridDay(r.timestamp);
+    if (!day) continue;
+    if (!days[day]) days[day] = { pnl: 0, trades: [], entries: 0, equityOpen: lastKnownEquity };
+
+    // A filled buy opens a position; its P&L only exists once it closes, so
+    // it is counted separately instead of leaving the day blank.
+    if ((r.action || '').toLowerCase() === 'buy' && (r.execution_status || '').toLowerCase() === 'success') days[day].entries++;
+
+    const pnl = parseFloat(r.realized_pnl_usd);
+    if (isFinite(pnl) && pnl !== 0) {
+      days[day].pnl += pnl;
+      days[day].trades.push(r);
+    }
+
+    const eq = parseFloat(r.account_equity_usd);
+    if (isFinite(eq)) lastKnownEquity = eq;
+  }
+
+  // The very first day in the whole history has no "yesterday" to inherit
+  // equity from -- fall back to that day's own first equity reading instead
+  // of leaving the % blank for it.
+  for (const day in days) {
+    if (days[day].equityOpen === null || days[day].equityOpen === undefined) {
+      const firstRow = sorted.find(r => madridDay(r.timestamp) === day && isFinite(parseFloat(r.account_equity_usd)));
+      days[day].equityOpen = firstRow ? parseFloat(firstRow.account_equity_usd) : null;
+    }
+  }
+
+  return days;
+}
+
+function dayPct(agg) {
+  if (!agg || !agg.equityOpen) return null;
+  const pct = (agg.pnl / agg.equityOpen) * 100;
+  return isFinite(pct) ? pct : null;
+}
+
+function fmtCalPct(pct) {
+  return pct === null ? '' : (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  const label = document.getElementById('calendarLabel');
+  if (!grid || !calendarView) return;
+  const { year, month } = calendarView;
+  label.textContent = `${MONTH_NAMES[month]} ${year}`;
+
+  const firstOfMonth = new Date(Date.UTC(year, month, 1));
+  const firstDow = (firstOfMonth.getUTCDay() + 6) % 7; // 0=Monday
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const todayStr = madridToday().str;
+  let monthPnl = 0, monthTrades = 0;
+
+  let html = DOW_NAMES.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell empty"></div>`;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${pad2(month + 1)}-${pad2(day)}`;
+    const agg = DAILY_AGG[dateStr];
+    const hasActivity = !!(agg && agg.trades.length);
+    // `entries` must be declared before `cls` reads it: it used to come after,
+    // which threw a ReferenceError on every day without closed trades and left
+    // the whole grid unrendered.
+    const entries = agg ? agg.entries : 0;
+    const cls = hasActivity ? (agg.pnl > 0 ? 'pos' : agg.pnl < 0 ? 'neg' : 'flat') : (entries ? 'empty-day entry-day' : 'empty-day');
+    const todayCls = dateStr === todayStr ? ' today' : '';
+    if (hasActivity) { monthPnl += agg.pnl; monthTrades += agg.trades.length; }
+
+    let inner = `<div class="cal-daynum">${day}</div>`;
+    if (hasActivity) {
+      const pct = dayPct(agg);
+      inner += `<div class="cal-amt mono">${fmtMoneySigned(agg.pnl)}</div>`;
+      inner += `<div class="cal-pct mono">${fmtCalPct(pct)}</div>`;
+    } else if (entries) {
+      inner += `<div class="cal-entries">${entries} entrada${entries === 1 ? '' : 's'}</div>`;
+    }
+
+    html += `<div class="cal-cell ${cls}${todayCls}" ${hasActivity ? `data-date="${dateStr}"` : ''}>${inner}</div>`;
+  }
+
+  grid.innerHTML = html;
+  const totalEl = document.getElementById('calMonthTotal');
+  if (totalEl) {
+    const cls = monthPnl > 0 ? 'pos' : monthPnl < 0 ? 'neg' : '';
+    totalEl.innerHTML = monthTrades
+      ? `Total del mes: <b class="mono ${cls}">${fmtMoneySigned(monthPnl)}</b> &middot; ${monthTrades} operacio${monthTrades === 1 ? '' : 'ns'} ${monthTrades === 1 ? 'tancada' : 'tancades'}`
+      : 'Cap operacio tancada aquest mes';
+  }
+  const closedCount = Object.values(DAILY_AGG).reduce((n, a) => n + a.trades.length, 0);
+  document.getElementById('calendarNote').textContent = closedCount
+    ? ''
+    : 'Encara no hi ha cap operacio tancada: el calendari nomes mostra P&L realitzat, que apareix quan es tanca una posicio. Els dies amb compres executades es marquen com a entrades.';
+  grid.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+    cell.addEventListener('click', () => openDayDetail(cell.dataset.date));
+  });
+}
+
+function openDayDetail(dateStr) {
+  const agg = DAILY_AGG[dateStr];
+  if (!agg || !agg.trades.length) return; // gray/empty days have nothing to show
+
+  const trades = agg.trades.slice().sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+  const rowsHtml = trades.map(r => {
+    const pnl = parseFloat(r.realized_pnl_usd);
+    const pnlCls = pnl > 0 ? 'pos' : pnl < 0 ? 'neg' : '';
+    const tradePct = agg.equityOpen ? (pnl / agg.equityOpen) * 100 : null;
+    const action = (r.action || '').toLowerCase();
+    const actionIcon = ACTION_ICON[action];
+    const entryPrice = parseFloat(r.entry_price);
+    const exitPrice = parseFloat(r.fill_price) || parseFloat(r.current_price);
+    const qty = parseFloat(r.qty);
+
+    const triggerBadge = triggerReasonBadge(r.trigger_reason);
+
+    return `
+      <tr>
+        <td class="mono">${madridTime(r.timestamp)}</td>
+        <td>${escapeHtml(r.symbol || '')}</td>
+        <td><span class="action-cell ${action}">${actionIcon ? `<svg class="icon"><use href="#${actionIcon}"/></svg>` : ''}${term(action, escapeHtml(action))}</span></td>
+        <td class="mono">${isFinite(qty) ? qty.toFixed(4).replace(/\.?0+$/, '') : '—'}</td>
+        <td class="mono">${isFinite(entryPrice) ? fmtMoney(entryPrice) : '—'}</td>
+        <td class="mono">${isFinite(exitPrice) ? fmtMoney(exitPrice) : '—'}</td>
+        <td class="mono ${pnlCls}">${fmtMoneySigned(pnl)}</td>
+        <td class="mono ${pnlCls}">${tradePct !== null && isFinite(tradePct) ? fmtCalPct(tradePct) : '—'}</td>
+        <td>${triggerBadge}</td>
+      </tr>`;
+  }).join('');
+
+  const dateLabel = new Date(dateStr + 'T00:00:00Z').toLocaleDateString('ca-ES', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+  document.getElementById('dayModalTitle').textContent = capitalize(dateLabel);
+
+  const totalPct = dayPct(agg);
+  const totalCls = agg.pnl > 0 ? 'pos' : agg.pnl < 0 ? 'neg' : '';
+  document.getElementById('dayModalSummary').innerHTML =
+    `<b class="mono ${totalCls}">${fmtMoneySigned(agg.pnl)}</b>` +
+    (totalPct !== null ? ` <span class="mono">(${fmtCalPct(totalPct)})</span>` : '') +
+    ` &middot; ${agg.trades.length} operacio${agg.trades.length === 1 ? '' : 'ns'} ${agg.trades.length === 1 ? 'tancada' : 'tancades'}`;
+
+  document.getElementById('dayModalRows').innerHTML = rowsHtml;
+  document.getElementById('dayModalOverlay').classList.add('visible');
+}
+
+function closeDayModal() {
+  document.getElementById('dayModalOverlay').classList.remove('visible');
+}
+
+document.getElementById('dayModalClose').addEventListener('click', closeDayModal);
+document.getElementById('dayModalOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'dayModalOverlay') closeDayModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDayModal();
+});
+
+document.getElementById('calPrev').addEventListener('click', () => {
+  if (!calendarView) return;
+  calendarView.month--;
+  if (calendarView.month < 0) { calendarView.month = 11; calendarView.year--; }
+  renderCalendar();
+});
+document.getElementById('calNext').addEventListener('click', () => {
+  if (!calendarView) return;
+  calendarView.month++;
+  if (calendarView.month > 11) { calendarView.month = 0; calendarView.year++; }
+  renderCalendar();
+});
+
+// Plain data refresh, NOT a re-run of the AI trading cycle. signals.csv and
+// positions.json are static files the VPS publishes on its own schedule (the
+// cycle three times a day, positions.json also every 15 min via the refresh
+// job); this just re-reads whatever is currently published, cheaply, so the
+// numbers feel live between real cycles.
+const REFRESH_MS = 45000;
+document.getElementById('refreshSecs').textContent = Math.round(REFRESH_MS / 1000);
+
+async function loadAll() {
+  const bust = '?t=' + Date.now();
+  const [csvText, positionsPayload, benchmarkPayload, resetPayload, jobStatusPayload] = await Promise.all([
+    fetch(DATA_BASE + 'signals.csv' + bust).then(r => r.text()),
+    fetch(DATA_BASE + 'positions.json' + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(DATA_BASE + 'benchmark.json' + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(DATA_BASE + 'history_reset.json' + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(DATA_BASE + 'job_status.json' + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+  ]);
+  JOB_STATUS = jobStatusPayload && Array.isArray(jobStatusPayload.runs) ? jobStatusPayload : null;
+  const generated = [positionsPayload, benchmarkPayload, JOB_STATUS]
+    .map(p => parseTs(p && p.generated_at)).filter(t => t !== null);
+  DATA_GENERATED_MS = generated.length ? Math.max(...generated) : null;
+  renderCycles(Date.now());
+  // Independent of signals.csv, so it renders (or shows its empty state) even
+  // before the first signal row exists.
+  renderBenchmark(benchmarkPayload);
+
+  const raw = parseCSV(csvText.trim());
+  if (raw.length < 1) {
+    // No signals at all: still draw the calendar, in its empty state.
+    DAILY_AGG = {};
+    if (!calendarView) { const t = madridToday(); calendarView = { year: t.year, month: t.month }; }
+    renderCalendar();
+    return;
+  }
+  const head = raw[0];
+  let data = raw.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+
+  // "Esborrar historial": rows before the cut-off are hidden here at once; the
+  // next export also leaves them out of signals.csv. The database keeps them.
+  const clearedMs = parseTs(resetPayload && resetPayload.cleared_at);
+  if (clearedMs !== null) data = data.filter(r => (parseTs(r.timestamp) || 0) >= clearedMs);
+  renderHistoryNote(clearedMs);
+
+  CURVE_CTX = {
+    isLive: positionsPayload ? !!positionsPayload.is_live : false,
+    startMs: parseTs(benchmarkPayload && benchmarkPayload.equity_curve_start),
+  };
+
+  renderResum(data, positionsPayload);
+  renderAnalisi(data);
+  if (data.length === 0) {
+    document.getElementById('rows').innerHTML =
+      '<tr><td colspan="11" class="empty-note">Encara no hi ha cap senyal' +
+      (clearedMs !== null ? ' des que es va esborrar l\'historial.' : '.') + '</td></tr>';
+  }
+
+  DAILY_AGG = dailyAggregates(data);
+  if (!calendarView) {
+    const t = madridToday();
+    calendarView = { year: t.year, month: t.month };
+  }
+  renderCalendar();
+}
+
+// ============================================================ Informe ====
+const REPORT_EXIT_LABELS = {
+  stop_loss: 'Stop-loss', take_profit: 'Take-profit', time_exit: 'Sortida per temps',
+  model_sell: 'Venda del model', auto_close_unknown: 'Automatica', unknown: 'Desconeguda',
+};
+const REPORT_RULE_LABELS = {
+  confidence: 'Confianca insuficient', reward_risk: 'Reward:risk baix', atr_band: 'Stop fora de 1x-4x ATR',
+  earnings_blackout: 'Resultats imminents', circuit_breaker: 'Circuit breaker',
+  min_stop_distance: 'Stop massa a prop', levels_wrong_side: 'Nivells al costat equivocat',
+  levels_missing: 'Falten nivells', bad_size: 'Mida invalida', portfolio_max_positions: 'Maxim de posicions',
+  portfolio_group: 'Limit de grup', portfolio_correlation: 'Correlacio', portfolio_exposure: 'Exposicio total',
+  portfolio_unknown: 'Posicions desconegudes', absolute_position_cap: 'Limit per posicio', other: 'Altres',
+};
+
+function reportTable(headers, rows, emptyMsg) {
+  if (!rows.length) return `<div class="empty-note">${emptyMsg || 'Sense dades.'}</div>`;
+  return `<table class="report-table"><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>` +
+    `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function reportNum(v, digits) {
+  return v === null || v === undefined || !isFinite(v) ? '—' : Number(v).toFixed(digits === undefined ? 2 : digits);
+}
+function reportStats(summary) {
+  const pnlCls = summary.total_realized_pnl_usd > 0 ? 'pos' : summary.total_realized_pnl_usd < 0 ? 'neg' : '';
+  return `<div class="secondary-stats">
+    <div class="stat"><b class="mono">${summary.total_closed_trades}</b><span>Operacions</span></div>
+    <div class="stat"><b class="mono ${pnlCls}">${fmtMoneySigned(summary.total_realized_pnl_usd)}</b><span>P&amp;L realitzat</span></div>
+    <div class="stat"><b class="mono">${summary.win_rate_pct === null ? '—' : reportNum(summary.win_rate_pct, 0) + '%'}</b><span>Win rate</span></div>
+    <div class="stat"><b class="mono">${reportNum(summary.avg_r_multiple)}</b><span>R mitja</span></div>
+    <div class="stat"><b class="mono">${reportNum(summary.risk_reward_ratio)}</b><span>Guany/perdua mitjans</span></div>
+    <div class="stat"><b class="mono">${reportNum(summary.avg_holding_days, 1)}</b><span>Dies de mitjana</span></div>
+  </div>`;
+}
+
+function renderInforme(report) {
+  if (!report) {
+    document.getElementById('reportSummary').innerHTML =
+      '<div class="empty-note">No s&#39;ha pogut carregar live_report.json.</div>';
+    return;
+  }
+  if (report.mode !== 'live' || !report.week) {
+    document.getElementById('reportSummary').innerHTML =
+      '<div class="empty-note">L&#39;informe nomes es genera en mode real (live_execution).</div>';
+    return;
+  }
+  const noClosed = `Cap operacio tancada encara (${report.open_lots} posicions obertes): aquesta taula s&#39;omple quan es tanqui la primera.`;
+  const generated = parseTs(report.generated_at);
+  document.getElementById('reportFreshness').textContent =
+    generated ? 'generat ' + new Date(generated).toLocaleString('ca-ES') : '';
+  const total = report.all_time.summary;
+  const small = total.total_closed_trades < report.min_meaningful_sample;
+  document.getElementById('reportSummary').innerHTML =
+    '<div class="report-period">Darrers 7 dies</div>' + reportStats(report.week.summary) +
+    '<div class="report-period">Historic</div>' + reportStats(total) +
+    (small ? `<div class="report-note">Menys de ${report.min_meaningful_sample} operacions tancades en total: ` +
+      'les taxes encara son soroll, no una tendencia.</div>' : '') +
+    `<div class="report-note">Posicions obertes sense tancar: ${report.open_lots}. ` +
+    'Reconstruit a partir de les execucions reals d&#39;Alpaca.</div>';
+
+  const week = report.week;
+  document.getElementById('reportExits').innerHTML = reportTable(
+    ['Sortida', 'N', 'Win rate', 'P&amp;L mitja', 'Dies'],
+    week.by_close_reason.map(r => [escapeHtml(REPORT_EXIT_LABELS[r.close_reason] || r.close_reason), r.count,
+      reportNum(r.win_rate_pct, 0) + '%', fmtMoneySigned(r.avg_pnl_usd), reportNum(r.avg_holding_days, 1)]), noClosed);
+  document.getElementById('reportTriggers').innerHTML = reportTable(
+    ['Disparador', 'N', 'Win rate', 'P&amp;L'],
+    week.by_trigger.map(r => [escapeHtml(r.name), r.count, reportNum(r.win_rate_pct, 0) + '%', fmtMoneySigned(r.total_pnl_usd)]), noClosed);
+  const ov = week.overrides;
+  document.getElementById('reportOverrides').innerHTML =
+    `<div class="report-note" style="margin-top:0">Propostes de compra: <b class="mono">${ov.proposed_buys}</b>, executades: <b class="mono">${ov.executed_buys}</b></div>` +
+    reportTable(['Regla', 'Frenades'], Object.entries(ov.held_by_rule).map(([k, v]) => [escapeHtml(REPORT_RULE_LABELS[k] || k), v]), 'Cap compra frenada per les regles aquesta setmana.') +
+    (Object.keys(ov.resized_by_rule).length ? reportTable(['Mida reduida per', 'N'],
+      Object.entries(ov.resized_by_rule).map(([k, v]) => [escapeHtml(REPORT_RULE_LABELS[k] || k), v])) : '');
+  const cal = report.all_time.confidence_vs_outcome;
+  document.getElementById('reportCalibration').innerHTML = reportTable(
+    ['Confianca', 'N', 'Win rate', 'P&amp;L mitja'],
+    cal.buckets.map(b => [b.confidence_bucket, b.count, reportNum(b.win_rate_pct, 0) + '%', fmtMoneySigned(b.avg_pnl_usd)]), noClosed) +
+    `<div class="report-note">Correlacio confianca vs P&amp;L: <b class="mono">${reportNum(cal.confidence_vs_pnl_correlation)}</b>. ` +
+    'Si la confianca estigues ben calibrada, les franges altes guanyarien mes sovint.</div>';
+  document.getElementById('reportTrades').innerHTML = reportTable(
+    ['Tancada', 'Simbol', 'Entrada', 'Sortida', 'P&amp;L', 'R', 'Conf.', 'Disparador', 'Motiu'],
+    week.trades.map(t => [new Date(parseTs(t.closed_date)).toLocaleDateString('ca-ES'), escapeHtml(t.symbol),
+      reportNum(t.entry_price), reportNum(t.exit_price),
+      `<span class="${t.realized_pnl_usd > 0 ? 'pos' : t.realized_pnl_usd < 0 ? 'neg' : ''}">${fmtMoneySigned(t.realized_pnl_usd)}</span>`,
+      reportNum(t.r_multiple), reportNum(t.entry_confidence), escapeHtml(t.trigger_reason),
+      escapeHtml(REPORT_EXIT_LABELS[t.close_reason] || t.close_reason)]),
+    'Cap operacio tancada els darrers 7 dies.');
+}
+
+function loadReport() {
+  return fetch(DATA_BASE + 'live_report.json?t=' + Date.now())
+    .then(r => r.ok ? r.json() : null).catch(() => null).then(renderInforme);
+}
+
+renderGlossaryTab();
+wireGlossarySearch();
+moveTabIndicator(document.querySelector('nav.tabs button.active'));
+loadAll().catch(e => {
+  document.getElementById('rows').innerHTML =
+    '<tr><td colspan="11">No s\'ha pogut carregar signals.csv: ' + escapeHtml(String(e)) + '</td></tr>';
+});
+setInterval(() => loadAll().catch(() => {}), REFRESH_MS);
+loadReport();  // weekly file; loaded once per page view
+
+// ============================================================== Web Push ===
+// The bell subscribes this browser to push notifications (see web_push.py).
+// The subscription is encrypted here, with the VPS's public key, before it
+// leaves the page: the repository that stores it is public. Hidden until
+// `python web_push.py setup` has published docs/push_config.json.
+const pushBtn = document.getElementById('pushToggle');
+
+function b64ToBytes(b64) {
+  const std = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(std + '='.repeat((4 - std.length % 4) % 4));
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+function bytesToB64(buf) {
+  let bin = '';
+  new Uint8Array(buf).forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// RSA-OAEP-SHA256 wraps a one-off AES-256-GCM key -- mirrored by
+// web_push.encrypt_subscription / decrypt_subscription on the VPS.
+async function encryptSubscription(sub, spkiB64) {
+  const json = sub.toJSON();
+  const rsaKey = await crypto.subtle.importKey(
+    'spki', b64ToBytes(spkiB64), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+  const aesKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plaintext = new TextEncoder().encode(JSON.stringify({ endpoint: json.endpoint, keys: json.keys }));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plaintext);
+  const k = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, rsaKey, await crypto.subtle.exportKey('raw', aesKey));
+  return { id: await sha256Hex(json.endpoint), v: 1, k: bytesToB64(k), iv: bytesToB64(iv), ct: bytesToB64(ct) };
+}
+
+async function setupPush() {
+  pushBtn.style.display = 'none';
+  let config = null;
+  try {
+    config = await fetch(DATA_BASE + 'push_config.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
+  } catch (e) { config = null; }
+  if (!config || !config.vapid_public_key || !config.subscription_public_key) return;
+
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+    && window.crypto && crypto.subtle;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!supported) {
+    if (isIOS && !standalone) {
+      pushBtn.style.display = '';
+      pushBtn.title = 'Activar notificacions';
+      pushBtn.addEventListener('click', () => alert(
+        "A l'iPhone o l'iPad, primer afegeix aquesta pagina a la pantalla d'inici " +
+        "(Compartir > Afegir a la pantalla d'inici) i obre-la des d'alla."));
+    }
+    return;
+  }
+
+  await navigator.serviceWorker.register('sw.js');
+  // Subscribe through the *active* worker: right after a first install the
+  // registration can still be installing, and subscribe() would fail.
+  const reg = await navigator.serviceWorker.ready;
+  const setActive = on => {
+    pushBtn.classList.toggle('active', on);
+    pushBtn.title = on ? 'Notificacions activades (clica per desactivar)' : 'Activar notificacions';
+  };
+  pushBtn.style.display = '';
+  setActive(!!(await reg.pushManager.getSubscription()));
+
+  let busy = false;
+  pushBtn.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const existing = await reg.pushManager.getSubscription();
+      if (existing) {
+        if (!confirm('Desactivar les notificacions en aquest dispositiu?')) return;
+        const res = await githubDispatch('push_unsubscribe', { id: await sha256Hex(existing.endpoint) });
+        if (!res) return;
+        if (!res.ok) { alert("No s'han pogut desactivar: " + await res.text()); return; }
+        await existing.unsubscribe();
+        setActive(false);
+        return;
+      }
+      if (await Notification.requestPermission() !== 'granted') {
+        alert(PUSH_MESSAGES.blocked);
+        return;
+      }
+      const sub = await subscribeWithRetry(reg.pushManager, b64ToBytes(config.vapid_public_key));
+      const res = await githubDispatch('push_subscribe', await encryptSubscription(sub, config.subscription_public_key));
+      if (!res || !res.ok) {
+        await sub.unsubscribe();
+        if (res) alert("No s'han pogut activar: " + await res.text());
+        return;
+      }
+      setActive(true);
+      alert('Notificacions activades. Rebras els mateixos avisos que a Telegram quan GitHub desi la subscripcio (1-2 minuts).');
+    } catch (e) {
+      alert(pushErrorMessage(e));
+    } finally {
+      busy = false;
+    }
+  });
+}
+
+const PUSH_MESSAGES = {
+  pushService:
+    "No s'ha pogut registrar aquest dispositiu al servei de notificacions del navegador " +
+    "(a Android, el de Google Play Services). Normalment es cosa del telefon, no de la web. Prova:\n\n" +
+    "- Actualitza Google Play Services i Chrome (Play Store).\n" +
+    "- Ajustaments > Aplicacions > Chrome, i tambe Google Play Services: permet les dades en segon pla " +
+    "i posa la bateria a \"Sense restriccions\" (i treu-les de les aplicacions en repos).\n" +
+    "- Desactiva el mode lleuger / estalvi de dades de Chrome.\n" +
+    "- Torna-ho a provar amb dades mobils en lloc de Wi-Fi.\n\n" +
+    "Si continua fallant, Firefox per a Android funciona sense Google Play Services.",
+  blocked:
+    "Les notificacions estan bloquejades per a aquesta pagina. Activa-les a la configuracio del " +
+    "navegador (icona del cadenat al costat de l'adreca > Permisos > Notificacions) i torna-ho a provar.",
+  offline: "No hi ha connexio a internet. Torna-ho a provar quan en tinguis.",
+};
+
+// Human-readable reason for a failed subscribe/unsubscribe (DOMException name,
+// or a TypeError from a failed fetch).
+function pushErrorMessage(e) {
+  const name = e && e.name;
+  if (name === 'AbortError') return PUSH_MESSAGES.pushService;
+  if (name === 'NotAllowedError') return PUSH_MESSAGES.blocked;
+  if (name === 'NetworkError' || (name === 'TypeError' && typeof navigator !== 'undefined' && !navigator.onLine)) {
+    return PUSH_MESSAGES.offline;
+  }
+  return 'Error: ' + ((e && e.message) || String(e));
+}
+
+// pushManager.subscribe with the two recoveries worth automating:
+//  - AbortError ("Registration failed - push service error"): the browser's push
+//    service (FCM on Android) refused the registration. Often transient -> one
+//    retry after a short pause.
+//  - InvalidStateError: this device holds a subscription made with an older key
+//    (web_push.py setup was run again) -> drop it and subscribe afresh.
+async function subscribeWithRetry(pushManager, applicationServerKey, waitMs) {
+  const opts = { userVisibleOnly: true, applicationServerKey };
+  try {
+    return await pushManager.subscribe(opts);
+  } catch (e) {
+    if (e && e.name === 'InvalidStateError') {
+      const old = await pushManager.getSubscription();
+      if (old) await old.unsubscribe();
+      return await pushManager.subscribe(opts);
+    }
+    if (e && e.name === 'AbortError') {
+      await new Promise(r => setTimeout(r, waitMs === undefined ? 2000 : waitMs));
+      return await pushManager.subscribe(opts);
+    }
+    throw e;
+  }
+}
+setupPush().catch(() => { pushBtn.style.display = 'none'; });
+
+// ============================================================== Chart & Search ===
+let chart = null;
+let candlestickSeries = null;
+
+// Populates the search box's autocomplete from the bot's actual current
+// universe (config.yaml's `symbols:` list: top-29 S&P 500 equities, published as docs/config.yaml by every cycle).
+// This is the static fallback list; weekly_screening.yml can widen it via
+// symbols.yaml, but that file isn't published to docs/, so this is the best
+// "current universe" view available to a static dashboard. Free-text search
+// still works for any symbol -- only the suggestions are scoped to this list.
+async function loadNasdaq50Watchlist() {
+  try {
+    const text = await fetch(DATA_BASE + 'config.yaml?t=' + Date.now()).then(r => r.text());
+    const symbolsBlock = text.split(/^symbols:\s*$/m)[1];
+    if (!symbolsBlock) return;
+    const symbols = [...symbolsBlock.split(/^\S/m)[0].matchAll(/symbol:\s*([A-Za-z0-9.\-]+)/g)].map(m => m[1]);
+    document.getElementById('nasdaq50List').innerHTML =
+      symbols.map(s => `<option value="${escapeHtml(s)}">`).join('');
+  } catch (e) {
+    // Non-fatal: the search box just falls back to plain free-text entry.
+  }
+}
+loadNasdaq50Watchlist();
+
+// ---- manual-analysis cost estimate --------------------------------------
+// Claude Sonnet 5 pricing: $2 / MTok input, $10 / MTok output (see prompts.py
+// for the actual system prompt this estimates against). Token counts below
+// are a conservative typical-case estimate, not a live count -- the system
+// prompt is ~500 tokens, the JSON schema description ~250, and a per-symbol
+// user turn (price, equity, indicators, a handful of recent headlines) is
+// normally well under 1000 more; output is a short JSON object (reasoning
+// capped at 3-5 sentences, one outlook sentence) rarely past ~400 tokens.
+const COST_ESTIMATE = {
+  inputTokens: 1800,
+  outputTokens: 400,
+  inputPricePerMTok: 2.0,
+  outputPricePerMTok: 10.0,
+};
+
+function estimateAnalysisCostUsd() {
+  const { inputTokens, outputTokens, inputPricePerMTok, outputPricePerMTok } = COST_ESTIMATE;
+  return (inputTokens / 1e6) * inputPricePerMTok + (outputTokens / 1e6) * outputPricePerMTok;
+}
+
+function openCostModal(symbol) {
+  return new Promise(resolve => {
+    const cost = estimateAnalysisCostUsd();
+    document.getElementById('costModalBody').innerHTML = `
+      Aixo llancara una analisi real (Claude Sonnet 5) per <b class="mono">${escapeHtml(symbol)}</b>,
+      seguint el mateix pipeline complet que un cicle programat (risk manager, execucio real si el
+      mode es REAL). No es una previsualitzacio.
+      <div class="cost-figure mono">~$${cost.toFixed(3)}</div>
+      <div class="cost-breakdown mono">${COST_ESTIMATE.inputTokens} tok entrada x $${COST_ESTIMATE.inputPricePerMTok}/MTok
+        + ${COST_ESTIMATE.outputTokens} tok sortida x $${COST_ESTIMATE.outputPricePerMTok}/MTok</div>
+      <div class="cost-breakdown mono">Estimacio fixa basada en una mida tipica de prompt, no un calcul en viu del prompt real.</div>
+    `;
+    const overlay = document.getElementById('costModalOverlay');
+    overlay.classList.add('visible');
+
+    function cleanup(result) {
+      overlay.classList.remove('visible');
+      confirmBtn.removeEventListener('click', onConfirm);
+      cancelBtn.removeEventListener('click', onCancel);
+      overlay.removeEventListener('click', onOverlay);
+      resolve(result);
+    }
+    function onConfirm() { cleanup(true); }
+    function onCancel() { cleanup(false); }
+    function onOverlay(e) { if (e.target.id === 'costModalOverlay') cleanup(false); }
+
+    const confirmBtn = document.getElementById('costModalConfirm');
+    const cancelBtn = document.getElementById('costModalCancel');
+    confirmBtn.addEventListener('click', onConfirm);
+    cancelBtn.addEventListener('click', onCancel);
+    overlay.addEventListener('click', onOverlay);
+  });
+}
+document.getElementById('costModalClose').addEventListener('click', () => {
+  document.getElementById('costModalOverlay').classList.remove('visible');
+});
+
+async function fetchHistoricalData(symbol) {
+  // Alpaca API requires auth, so we can't fetch directly from browser without exposing keys.
+  // Instead, since this is a frontend, we use Yahoo Finance public API via a cors proxy if needed,
+  // or we could use an existing public endpoint.
+  // A simple approach is using a public proxy or Yahoo Finance v8 chart API.
+  const proxy = "https://corsproxy.io/?";
+  const url = encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=6mo&interval=1d`);
+  const res = await fetch(proxy + url);
+  const json = await res.json();
+  if (!json.chart || !json.chart.result || !json.chart.result[0]) throw new Error("No data found");
+  
+  const result = json.chart.result[0];
+  const quotes = result.indicators.quote[0];
+  const timestamps = result.timestamp;
+  
+  const data = [];
+  for (let i = 0; i < timestamps.length; i++) {
+    if (quotes.open[i] !== null && quotes.high[i] !== null && quotes.low[i] !== null && quotes.close[i] !== null) {
+      data.push({
+        time: timestamps[i],
+        open: quotes.open[i],
+        high: quotes.high[i],
+        low: quotes.low[i],
+        close: quotes.close[i]
+      });
+    }
+  }
+  return data;
+}
+
+document.getElementById('searchBtn').addEventListener('click', async () => {
+  const symbol = document.getElementById('searchInput').value.trim().toUpperCase();
+  if (!symbol) return;
+  
+  const container = document.getElementById('chartContainer');
+  container.style.display = 'block';
+  document.getElementById('runAnalysisBtn').style.display = 'block';
+
+  if (!chart) {
+    chart = LightweightCharts.createChart(container, {
+      layout: { background: { type: 'solid', color: '#12171f' }, textColor: '#aab4c2' },
+      grid: { vertLines: { color: 'rgba(255,255,255,0.08)' }, horzLines: { color: 'rgba(255,255,255,0.08)' } },
+      timeScale: { borderColor: 'rgba(255,255,255,0.08)' },
+    });
+    candlestickSeries = chart.addCandlestickSeries({
+      upColor: '#3ddc84', downColor: '#ff5c72', borderVisible: false,
+      wickUpColor: '#3ddc84', wickDownColor: '#ff5c72'
+    });
+    // handle resize
+    new ResizeObserver(entries => {
+      if (entries.length === 0 || entries[0].target !== container) return;
+      const newRect = entries[0].contentRect;
+      chart.applyOptions({ height: newRect.height, width: newRect.width });
+    }).observe(container);
+  }
+
+  try {
+    const data = await fetchHistoricalData(symbol);
+    candlestickSeries.setData(data);
+    chart.timeScale().fitContent();
+  } catch (e) {
+    alert("Error carregant dades del gràfic: " + e.message);
+  }
+});
+
+document.getElementById('runAnalysisBtn').addEventListener('click', async () => {
+  const symbol = document.getElementById('searchInput').value.trim().toUpperCase();
+  if (!symbol) return;
+
+  const confirmed = await openCostModal(symbol);
+  if (!confirmed) return;
+
+  try {
+    const res = await githubDispatch("manual_analysis", { symbol: symbol });
+    if (!res) return;
+    if (res.ok) {
+      alert("Anàlisi llançada! Consulta la pestanya Actions al teu repositori de GitHub.");
+    } else {
+      alert("Error llançant l'anàlisi: " + await res.text());
+    }
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
+});
+
+// Sends a repository_dispatch as the person using the page. Returns the fetch
+// Response, or null if they cancelled the token prompt.
+async function githubDispatch(eventType, clientPayload) {
+  // Cached in sessionStorage so it's only asked once per browser tab session --
+  // never written to disk or sent anywhere but the GitHub API call below.
+  let token = sessionStorage.getItem('gh_pat');
+  if (!token) {
+    // The dispatch is authorised by GitHub, not by this page: without a token
+    // that has write access to the repo, GitHub rejects it (401/404) and nothing
+    // runs. Use a fine-grained PAT limited to this one repository with only
+    // "Contents: Read and write" -- never a classic token with full 'repo'.
+    token = prompt("GitHub fine-grained token (nomes aquest repositori, permis 'Contents: Read and write'):");
+    if (!token) return null;
+    try { sessionStorage.setItem('gh_pat', token); } catch (e) { /* private mode etc. -- fine, just re-asks next time */ }
+  }
+
+  // Derived from the GitHub Pages URL (<owner>.github.io/<repo>/), so the
+  // button always targets the repo actually serving this page -- a hardcoded
+  // name kept pointing at a repository that no longer exists.
+  const repo = `${location.hostname.split('.')[0]}/${location.pathname.split('/').filter(Boolean)[0] || ''}`;
+
+  const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+    method: "POST",
+    headers: {
+      "Accept": "application/vnd.github.v3+json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({ event_type: eventType, client_payload: clientPayload || {} })
+  });
+  if (res.status === 401 || res.status === 403) {
+    try { sessionStorage.removeItem('gh_pat'); } catch (e) { /* ignore */ }
+  }
+  return res;
+}
+
+function renderHistoryNote(clearedMs) {
+  const note = document.getElementById('historyNote');
+  const base = "Amaga del web totes les senyals i analisis mostrades fins ara. No toca operacions, posicions ni el compte d'Alpaca.";
+  note.textContent = clearedMs === null
+    ? base
+    : `Historial esborrat el ${new Date(clearedMs).toLocaleString('ca-ES')}. ${base}`;
+}
+
+document.getElementById('clearHistoryBtn').addEventListener('click', async () => {
+  const ok = confirm(
+    "Esborrar l'historial del web?\n\n" +
+    "S'amagaran totes les senyals i analisis mostrades fins ara (taula, corba, calendari). " +
+    "No afecta cap operacio, posicio ni el compte d'Alpaca."
+  );
+  if (!ok) return;
+
+  const btn = document.getElementById('clearHistoryBtn');
+  btn.disabled = true;
+  try {
+    const res = await githubDispatch("clear_history");
+    if (!res) return;
+    if (res.ok) {
+      alert("Fet. L'historial desapareixera en 1-2 minuts, quan GitHub publiqui el canvi.");
+    } else {
+      alert("No s'ha pogut esborrar l'historial: " + await res.text());
+    }
+  } catch (e) {
+    alert("Error: " + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+</script>
+</body>
+</html>

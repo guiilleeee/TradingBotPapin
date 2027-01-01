@@ -38,10 +38,9 @@ HARD RULES:
 8. Write the "reasoning" field in Catalan, regardless of the language of the input.
    Every other field keeps its required format and language exactly as specified by
    the schema -- action, symbol, and all numeric fields are unchanged.
-9. The "reasoning" field must be at most 3-5 sentences, straight to the point. It must
-   still cover: (a) the trend direction, (b) the specific strong or weak point
-   justifying the decision, and (c) the stop/target rationale. No filler, no
-   repeating what is already obvious from the numeric data you receive.
+9. The "reasoning" field is ONE short sentence, at most 15 words, in plain everyday
+   language a non-expert understands. Say only the main reason for the decision, with
+   no indicator names or jargon. Example: "Puja amb molta força i hi ha bones notícies."
 10. You must also produce a one-sentence "near_term_outlook" grounded in the technical
     indicators provided (trend slope, moving averages, RSI). Frame it as directional
     context, not a guarantee. Reference the actual indicator values.
@@ -106,7 +105,7 @@ SIGNAL_JSON_SCHEMA = {
         },
         "reasoning": {
             "type": "string",
-            "description": "Explanation of the decision, written in Catalan. 3-5 sentences max.",
+            "description": "Main reason for the decision in Catalan. One short plain sentence, max 15 words.",
         },
         "near_term_outlook": {
             "type": "string",

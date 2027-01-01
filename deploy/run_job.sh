@@ -47,6 +47,13 @@ if ! flock $FLOCK_ARGS 9; then
   exit 0
 fi
 
+# No overnight cycle: the 02:00 UTC run happened with the market closed and only
+# cost API credit. Guarded here so it applies without reinstalling the timers.
+if [ "$JOB" = "cycle" ] && [ "$(date -u +%H)" = "02" ]; then
+  echo "[$JOB] overnight cycle disabled; nothing to do."
+  exit 0
+fi
+
 if [ "$PUBLISH" = "1" ]; then
   # Pick up config/code changes pushed since the last run, like a fresh checkout.
   git pull --rebase --quiet || { echo "[$JOB] git pull failed; running on the local copy."; }

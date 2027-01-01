@@ -14,7 +14,6 @@ Description=TradingBot trading cycle
 [Timer]
 OnCalendar=*-*-* 10:45:00 America/New_York
 OnCalendar=*-*-* 13:30:00 America/New_York
-OnCalendar=*-*-* 02:00:00 UTC
 # A cycle missed while the server was down is not replayed at a random hour.
 Persistent=false
 Unit=tradingbot@cycle.service
