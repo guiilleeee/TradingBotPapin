@@ -76,9 +76,9 @@ body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24
 @media(min-width:861px){.cols .tile b{font-size:19px;white-space:nowrap}.cols .tile{padding:12px 10px}#list .dot{display:none}}
 </style><script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
-<div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button></nav>
+<div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button><button data-v="hisenda">Hisenda</button></nav>
 <main><section id="resum"><div id="inici"><p class="mu">Carregant les dades…</p></div><div id="accions"></div></section><section id="calendari" hidden></section><section id="compres" hidden></section>
-<section id="opo" hidden><p class="mu" id="sub"></p><div class="cols"><div id="list"></div><div class="det" id="det"></div></div></section></main><aside id="estats" aria-label="Estat del servei"></aside></div>
+<section id="hisenda" hidden></section><section id="opo" hidden><p class="mu" id="sub"></p><div class="cols"><div id="list"></div><div class="det" id="det"></div></div></section></main><aside id="estats" aria-label="Estat del servei"></aside></div>
 <div id="veil"></div>
 </div>
 <script>
@@ -94,7 +94,10 @@ async function dadesBot(){
  const [sig,pos,bm,job,us,srv]=await Promise.all([llegir('signals.csv'),llegir('positions.json'),llegir('benchmark.json'),llegir('job_status.json').catch(()=>'{}'),llegir('claude_usage.json').catch(()=>'{}'),llegir('servei.json').catch(()=>'{}')]);
  const compres={},vendes=[];
  for(const [k,[conf,usd,motiu]] of Object.entries(RESUM)){const [d,s]=k.split(' ');compres[k]={d,s,conf,usd,motiu}}
- for(const x of csv(sig)){if(x.execution_status!='success')continue;const d=diaMadrid(x.timestamp),s=x.symbol,usd=Math.round((+x.qty||0)*(+x.fill_price||0)*100)/100;
+ const vist=new Set();
+ for(const x of csv(sig)){if(x.execution_status!='success')continue;
+  /* el bot apunta la mateixa ordre més d'un cop quan la borsa és tancada */
+  const clau=[x.action,x.symbol,x.qty,x.fill_price].join('|');if(vist.has(clau))continue;vist.add(clau);const d=diaMadrid(x.timestamp),s=x.symbol,usd=Math.round((+x.qty||0)*(+x.fill_price||0)*100)/100;
   if(x.action=='buy'){const k=d+' '+s,m=x.reasoning.split(/(?<=\.)\s/)[0];compres[k]={d,s,conf:+x.confidence,usd,motiu:RESUM[k]?RESUM[k][2]:net(m.length>110?m.slice(0,107)+'…':m)}}
   else if(x.realized_pnl_usd)vendes.push({d,s,usd,g:Math.round(+x.realized_pnl_usd*100)/100})}
  const llista=Object.values(compres).sort((a,b)=>a.d.localeCompare(b.d));
@@ -268,10 +271,29 @@ const movil=()=>matchMedia('(max-width:860px)').matches;
 function obrir(v){$('det').classList.toggle('on',!!v);document.body.classList.toggle('fix',!!v);if(v)$('det').scrollTop=0}
 function calaix(v){$('nav').classList.toggle('on',!!v);$('veil').classList.toggle('on',!!v)}
 $('veil').onclick=()=>calaix(0);
-const VISTES=['resum','calendari','compres','opo'];
+/* Hisenda: vendes per any, en dòlars i en euros aproximats */
+async function hisenda(){
+ const el=$('hisenda'),any=B.vendes.length?B.vendes.map(o=>o.d.slice(0,4)).sort().at(-1):'2026',V=B.vendes.filter(o=>o.d.startsWith(any)).sort((a,b)=>a.d.localeCompare(b.d));
+ let T={};try{const j=await (await fetch(`https://api.frankfurter.app/${any}-01-01..${any}-12-31?from=USD&to=EUR`)).json();T=j.rates||{}}catch(e){}
+ const dies=Object.keys(T).sort(),canvi=d=>{const x=dies.filter(k=>k<=d).at(-1);return x?T[x].EUR:null};
+ const eur=v=>v==null?'–':`<span class="${v<0?'dn':'up'}">${sg(Math.round(v*100)/100)} €</span>`;
+ const E=V.map(o=>canvi(o.d)==null?null:o.g*canvi(o.d)),tot=V.reduce((a,o)=>a+o.g,0),totE=E.every(x=>x!=null)?E.reduce((a,x)=>a+x,0):null;
+ const fila=(t,m,v='')=>`<tr><td>${t}<small>${m}</small></td><td>${v}</td></tr>`;
+ el.innerHTML=`<h2>Hisenda ${any}</h2>
+ <div class="stats"><div>Vendes<b>${V.length}</b></div><div>Resultat en dòlars<b class="${tot<0?'dn':'up'}">${sg(Math.round(tot*100)/100)} $</b></div><div>Resultat en euros, aproximat<b>${eur(totE)}</b></div></div>
+ <h3>S’ha de declarar?</h3>
+ <table class="niv">${fila('Si ja fa la renta, o té sou, pensió o és autònom','Les vendes d’accions no porten retenció: s’han de posar a la renta encara que siguin pocs diners.','Sí')}${fila('Si no té cap altre ingrés','No cal si tot junt no passa de 1.000 € i les pèrdues no arriben a 500 €.','No')}</table>
+ <h3>Què s’ha de fer</h3>
+ <table class="niv">${fila('Quan','La renda del '+any+' es presenta del 6 d’abril al 30 de juny de '+(+any+1)+'.')}${fila('On','A l’apartat de guanys i pèrdues per venda d’accions (base de l’estalvi), venda per venda i en euros.')}${fila('Si surt pèrdua','No es paga res, i declarada es pot restar de guanys dels 4 anys següents.')}${fila('Si surt guany','Es paga des del 19 % del guany.')}${fila('Regla dels 2 mesos','Si es ven perdent i es torna a comprar la mateixa acció abans o després de 2 mesos, aquesta pèrdua encara no es pot restar.')}${fila('Dividends','Si n’hi ha hagut, també es declaren.')}${fila('Model 720','Només si el que hi ha fora d’Espanya passa de 50.000 €.')}</table>
+ <h3>Vendes del ${any}</h3>
+ <table class="niv">${V.map((o,i)=>fila(nom(o.s),dia(o.d),`${sg(o.g)} $<small>${eur(E[i])}</small>`)).join('')}</table>
+ <div class="note">Aquesta llista surt del registre del bot i pot no ser completa. Per a la renta s’ha de fer servir l’extracte d’Alpaca i confirmar-ho amb un gestor. Els euros són aproximats, amb el canvi del dia de la venda.</div>
+ <p class="sm"><a style="color:var(--bl)" href="https://sede.agenciatributaria.gob.es" target="_blank" rel="noopener">Web de l’Agència Tributària</a></p>`;
+}
+const VISTES=['resum','calendari','compres','opo','hisenda'];
 function vista(){const v=VISTES.includes(location.hash.slice(1))?location.hash.slice(1):'resum';
  const sh=document.querySelector('.shell');sh.dataset.v=v;sh.classList.toggle('ampla',v=='opo');
- for(const x of VISTES)$(x).hidden=x!=v;for(const x of $('nav').children)x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
+ for(const x of VISTES)$(x).hidden=x!=v;if(v=='hisenda')hisenda();for(const x of $('nav').children)x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
  obrir(0);scrollTo(0,0)}
 addEventListener('hashchange',vista);addEventListener('popstate',()=>obrir(0));
 
