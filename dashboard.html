@@ -66,7 +66,12 @@ body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24
 #estats h2{margin-top:4px}.st{background:var(--c);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14px}.st b{display:block;font-size:17px;margin:2px 0}.st .mu{display:block;font-size:13px}.st.ok b{color:#30d158}.st.ko b{color:#ff6961}.st ul{margin:6px 0 0;padding-left:18px}.st a{color:var(--bl);font-weight:500}
 @media(min-width:1100px){.w{max-width:1360px}.shell{grid-template-columns:180px minmax(0,1fr) 250px}.shell.ampla{grid-template-columns:180px minmax(0,1fr)}.shell.ampla #estats{display:none}}
 @media(max-width:1099px){#estats{grid-column:2;margin-top:20px}.shell:not([data-v=resum]) #estats{display:none}}
-</style></head><body><div class="w">
+.gr{position:relative;width:100%;height:320px;margin:6px 0 4px}.gr.alt{height:380px}.lg{font-size:13px;color:#c7c7cc;min-height:40px;margin-top:10px;line-height:1.5}.lg b{color:#fff;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0 0}.stats div{background:var(--c);border-radius:10px;padding:8px 10px;font-size:13px;color:#c7c7cc}.stats b{display:block;color:#fff;font-size:16px}
+.niv{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}.niv td{padding:9px 0;border-top:1px solid var(--l)}.niv td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:10px}.niv small{display:block;color:#98989f;font-weight:400}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.fila+.fila{border-top:1px solid var(--l)}.fila .row{border:0}.inv{color:var(--bl);font-size:13px;font-weight:600;padding:16px 12px;text-decoration:none}.obre{display:block;text-align:center;background:var(--bl);color:#fff;font-weight:600;border-radius:10px;padding:12px;margin:12px 0;text-decoration:none}
+@media(max-width:860px){.gr{height:280px}.gr.alt{height:330px}#list .row{grid-template-columns:minmax(0,1fr) 88px!important}#list .row svg{display:none}}
+</style><script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
 <div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button></nav>
 <main><section id="resum"><div id="inici"><p class="mu">Carregant les dades…</p></div><div id="accions"></div></section><section id="calendari" hidden></section><section id="compres" hidden></section>
@@ -92,14 +97,16 @@ async function dadesBot(){
  const llista=Object.values(compres).sort((a,b)=>a.d.localeCompare(b.d));
  const punts=JSON.parse(bm).points,dies={};punts.forEach(p=>dies[diaMadrid(p.t)]=p.equity);
  const ult=punts.at(-1),cicles=(JSON.parse(job).runs||[]).filter(r=>r.job=='cycle').sort((a,b)=>a.started_at.localeCompare(b.started_at)),u=cicles.at(-1);
- return {vist:JSON.parse(pos).generated_at,credit:!u?'':u.status!='failed'?'ok':/credit balance is too low/.test(u.error)?'no':'error',us:JSON.parse(us),srv:JSON.parse(srv),ultima:u?new Date(u.started_at).toLocaleString('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(u.status=='failed'?', ha fallat':', correcta'):'',data:ult.t,dies,bot:ult.bot_pct,sp:ult.benchmark_pct,compres:llista,vendes,
+ return {punts:punts.map(p=>[Math.floor(Date.parse(p.t)/1000),p.equity]),vist:JSON.parse(pos).generated_at,credit:!u?'':u.status!='failed'?'ok':/credit balance is too low/.test(u.error)?'no':'error',us:JSON.parse(us),srv:JSON.parse(srv),ultima:u?new Date(u.started_at).toLocaleString('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(u.status=='failed'?', ha fallat':', correcta'):'',data:ult.t,dies,bot:ult.bot_pct,sp:ult.benchmark_pct,compres:llista,vendes,
   fallada:u&&u.status=='failed'?(/credit balance is too low/.test(u.error)?'El bot no està analitzant: no queda crèdit a l’API de Claude.':'L’última anàlisi del bot va fallar.'):'',
   pos:JSON.parse(pos).positions.map(p=>({s:p.symbol,invertit:p.qty*p.avg_entry_price,ara:p.qty*p.current_price,preu:p.current_price,pct:p.unrealized_pnl_pct,stop:p.stop_loss_price,objectiu:p.take_profit_price,compra:llista.filter(c=>c.s==p.symbol).at(-1)}))};
 }
-const [B,S]=await Promise.all([dadesBot(),llegir('setmanal.json').then(JSON.parse)]);
+const opc=n=>llegir(n).then(JSON.parse).catch(()=>({}));
+const [B,S,NOU,INVJ]=await Promise.all([dadesBot(),llegir('setmanal.json').then(JSON.parse),opc('noticies.json'),opc('investing.json')]);
+S.noticies=NOU.generat;S.investing=INVJ;S.notes=NOU.notes||{};
 const obert=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-obert>6e5)location.reload()});
 const NOM={'VIV.PA':'Vivendi',KO:'Coca-Cola','AUTO.L':'Auto Trader','SIKA.SW':'Sika','WPP.L':'WPP','NOVO-B.CO':'Novo Nordisk','ORSTED.CO':'Ørsted','HIK.L':'Hikma','AMP.MI':'Amplifon','FUR.AS':'Fugro','FCT.MI':'Fincantieri','P911.DE':'Porsche','ENT.L':'Entain','BOL.PA':'Bolloré','LEG.DE':'LEG Immobilien','AFX.DE':'Carl Zeiss Meditec','RNO.PA':'Renault','BMW.DE':'BMW','LISP.SW':'Lindt',ABBV:'AbbVie',LLY:'Eli Lilly',TTWO:'Take-Two',META:'Meta',TSLA:'Tesla',PG:'Procter & Gamble'};
-const NOTES={'AUTO.L':['Caiguda forta i lateral a baix, el gràfic més clar dels revisats.','Encara no hem mirat els comptes.'],'SIKA.SW':['A prop de la resistència.','Encara no hem mirat els comptes.'],'WPP.L':['Preveu tornar a créixer el 2027.','Els ingressos encara baixaven al tercer trimestre.'],'NOVO-B.CO':['Ha pujat la previsió del 2026 tres vegades.','Al febrer dona la previsió del 2027 i el preu pot fer un salt.'],'ORSTED.CO':['Va complint el previst per al 2026.','El lateral ja dura un any: risc de fals trencament.'],'HIK.L':['Lateral ordenat.','Va rebaixar la previsió d’una part del negoci.']};
+let NOTES={'AUTO.L':['Caiguda forta i lateral a baix, el gràfic més clar dels revisats.','Encara no hem mirat els comptes.'],'SIKA.SW':['A prop de la resistència.','Encara no hem mirat els comptes.'],'WPP.L':['Preveu tornar a créixer el 2027.','Els ingressos encara baixaven al tercer trimestre.'],'NOVO-B.CO':['Ha pujat la previsió del 2026 tres vegades.','Al febrer dona la previsió del 2027 i el preu pot fer un salt.'],'ORSTED.CO':['Va complint el previst per al 2026.','El lateral ja dura un any: risc de fals trencament.'],'HIK.L':['Lateral ordenat.','Va rebaixar la previsió d’una part del negoci.']};
 const $=i=>document.getElementById(i),nom=t=>NOM[t]||t.split('.')[0];
 const f=(v,d=2)=>v.toLocaleString('ca-ES',{maximumFractionDigits:d,minimumFractionDigits:0});
 const usd=v=>(v<0?'−':'')+f(Math.abs(v))+' $',sg=v=>(v>0?'+':v<0?'−':'')+f(Math.abs(v));
@@ -107,15 +114,57 @@ const dia=s=>new Date(s).toLocaleDateString('ca-ES',{day:'numeric',month:'short'
 let D={};try{D=JSON.parse(localStorage.getItem('papin')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('papin',JSON.stringify(D))}catch(e){}};
 
-/* gràfic: arrossega per llegir el preu */
-function chart(el,vals,labels,lines,unit){
- const W=700,H=260,all=vals.concat(lines.map(l=>l[0])),lo=Math.min(...all),hi=Math.max(...all),p=(hi-lo)*.06||1;
- const x=i=>i/(vals.length-1)*W,y=v=>H-(v-lo+p)/(hi-lo+2*p)*H,col=vals.at(-1)>=vals[0]?'#30d158':'#ff453a';
- const path='M'+vals.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join('L');
- el.innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gràfic de preu"><defs><linearGradient id="g${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${path}L${W},${H}L0,${H}Z" fill="url(#g${el.id})"/>${lines.map(([v,c,t])=>`<path d="M0,${y(v)}H${W}" stroke="${c}" stroke-dasharray="5 5"/><text x="4" y="${y(v)-6}" fill="${c}" font-size="14">${t} ${f(v)}</text>`).join('')}<path class="line" pathLength="1" d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><g class="cur" visibility="hidden"><line y1="0" y2="${H}" stroke="#98989f"/><circle r="6" fill="${col}" stroke="#fff" stroke-width="2"/></g></svg><div class="ends mu"><span class="rd">Arrossega sobre el gràfic</span></div>`;
- const svg=el.querySelector('svg'),g=el.querySelector('.cur'),rd=el.querySelector('.rd');
- const move=e=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(vals.length-1,Math.round((e.clientX-r.left)/r.width*(vals.length-1))));g.setAttribute('visibility','visible');g.firstChild.setAttribute('x1',x(i));g.firstChild.setAttribute('x2',x(i));g.lastChild.setAttribute('cx',x(i));g.lastChild.setAttribute('cy',y(vals[i]));rd.textContent=(labels?labels[i]+': ':'')+f(vals[i])+' '+unit};
- svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);
+/* gràfics (lightweight-charts): espelmes, preus, dates i volum */
+const LC=window.LightweightCharts,G={};
+const dh=t=>new Date(typeof t=='number'?t*1000:t).toLocaleDateString('ca-ES',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+function base(id,el){
+ if(G[id]){G[id].remove();delete G[id]}
+ if(!LC){el.innerHTML='<p class="note">No s’ha pogut carregar el gràfic. Recarrega la pàgina.</p>';return null}
+ return G[id]=LC.createChart(el,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#c7c7cc',fontSize:12},
+  grid:{vertLines:{color:'#2c2c2e'},horzLines:{color:'#2c2c2e'}},rightPriceScale:{borderColor:'#3a3a3c'},timeScale:{borderColor:'#3a3a3c'},
+  crosshair:{mode:0},handleScroll:{vertTouchDrag:false},localization:{locale:'ca-ES',priceFormatter:v=>f(v)}});
+}
+const linia=(serie,price,color,title,lineStyle=2)=>serie.createPriceLine({price,color,title,lineStyle,lineWidth:1,axisLabelVisible:true});
+
+/* valor del compte */
+let rangC=0;
+function compte(){
+ const el=$('eq');el.innerHTML='<div class="lg" id="lgc"></div><div class="gr" id="grc"></div><div class="seg">'+[[7,'1 setmana'],[31,'1 mes'],[0,'Des de l’inici']].map(([d,t])=>`<button data-rc="${d}" aria-pressed="${rangC==d}">${t}</button>`).join('')+'</div><div class="stats" id="stc"></div>';
+ const off=-new Date().getTimezoneOffset()*60,P=[];for(const [t,v] of B.punts){const x=t+off;if(!P.length||x>P.at(-1).time)P.push({time:x,value:v})}
+ const ini=P[0],ara=P.at(-1),max=P.reduce((a,p)=>p.value>a.value?p:a),min=P.reduce((a,p)=>p.value<a.value?p:a),dif=ara.value-ini.value;
+ $('stc').innerHTML=[['Vam començar el '+dh(ini.time),usd(ini.value)],['Ara',usd(ara.value)],['Des de l’inici',`<span class="${dif<0?'dn':'up'}">${sg(Math.round(dif*100)/100)} $</span>`],['Màxim, '+dh(max.time),usd(max.value)],['Mínim, '+dh(min.time),usd(min.value)]].map(([t,v])=>`<div>${t}<b>${v}</b></div>`).join('');
+ const llegenda=p=>{const d=p.value-ini.value;$('lgc').innerHTML=`${dh(p.time)} ${new Date(p.time*1000).toISOString().slice(11,16)}<br><b>${usd(p.value)}</b> <span class="${d<0?'dn':'up'}">${sg(Math.round(d*100)/100)} $ (${sg(Math.round(d/ini.value*1000)/10)} %) des de l’inici</span>`};
+ llegenda(ara);
+ const c=base('compte',$('grc'));if(!c)return;
+ const a=c.addBaselineSeries({baseValue:{type:'price',price:ini.value},topLineColor:'#30d158',topFillColor1:'rgba(48,209,88,.28)',topFillColor2:'rgba(48,209,88,.03)',bottomLineColor:'#ff453a',bottomFillColor1:'rgba(255,69,58,.03)',bottomFillColor2:'rgba(255,69,58,.28)',lineWidth:2});
+ a.setData(P);linia(a,ini.value,'#c7c7cc','Inici');c.applyOptions({timeScale:{timeVisible:true}});
+ if(rangC)c.timeScale().setVisibleRange({from:Math.max(ini.time,ara.time-rangC*86400),to:ara.time});else c.timeScale().fitContent();
+ c.subscribeCrosshairMove(m=>{const v=m.time&&m.seriesData.get(a);llegenda(v?{time:m.time,value:v.value}:ara)});
+}
+
+/* espelmes d'una oportunitat */
+const RANGS={'6m':['6 M','diari',126],'1a':['1 A','diari',260],'2a':['2 A','setmanal',104],'5a':['5 A','setmanal',260]};
+function espelmes(s){
+ const [, font,n]=RANGS[rang],tot=s[font]||s.setmanal;
+ let D_=tot?tot.map(([t,o,h,l,c,v])=>({time:t,open:o,high:h,low:l,close:c,vol:v})):s.grafic.map((v,i,a)=>({time:new Date(Date.parse(S.preus_de)-(a.length-1-i)*6048e5).toISOString().slice(0,10),open:v,high:v,low:v,close:v,vol:0}));
+ D_=D_.filter((x,i)=>!i||x.time>D_[i-1].time);
+ const vist=D_.slice(-n),ll=x=>{const i=D_.indexOf(x),pr=i?D_[i-1].close:x.open,d=Math.round((x.close/pr-1)*1000)/10;
+  $('lgs').innerHTML=`${dh(x.time)}: obre <b>${f(x.open)}</b> màx. <b>${f(x.high)}</b> mín. <b>${f(x.low)}</b> tanca <b>${f(x.close)}</b> <span class="${d<0?'dn':'up'}">${sg(d)} %</span>${x.vol?` volum <b>${x.vol>=1e6?f(x.vol/1e6,1)+' M':f(Math.round(x.vol/1e3))+' mil'}</b>`:''}`};
+ ll(D_.at(-1));
+ const c=base('accio',$('ch'));if(!c)return;
+ const niv=[s.activar??s.comprar,s.stop,s.objectiu].filter(Boolean);
+ const k=c.addCandlestickSeries({upColor:'#30d158',downColor:'#ff453a',borderVisible:false,wickUpColor:'#30d158',wickDownColor:'#ff453a',
+  autoscaleInfoProvider:o=>{const r=o();if(r){r.priceRange.minValue=Math.min(r.priceRange.minValue,...niv);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,...niv)}return r}});
+ k.setData(D_);
+ const v=c.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
+ v.setData(D_.map(x=>({time:x.time,value:x.vol,color:x.close>=x.open?'rgba(48,209,88,.35)':'rgba(255,69,58,.35)'})));
+ c.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});k.priceScale().applyOptions({scaleMargins:{top:.08,bottom:.2}});
+ const m=c.addLineSeries({color:'#9ecbff',lineWidth:1,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});
+ let sum=0;m.setData(D_.flatMap((x,i)=>{sum+=x.close;if(i>=50)sum-=D_[i-50].close;return i<49?[]:[{time:x.time,value:sum/50}]}));
+ linia(k,s.activar??s.comprar,'#0a84ff','Comprar',0);if(s.limit)linia(k,s.limit,'#0a84ff','Límit',1);
+ linia(k,s.stop,'#ff453a','Stop',0);if(s.objectiu)linia(k,s.objectiu,'#30d158','Objectiu',0);if(s.suport)linia(k,s.suport,'#98989f','Suport',1);
+ c.timeScale().setVisibleLogicalRange({from:D_.length-vist.length,to:D_.length+2});
+ c.subscribeCrosshairMove(p=>{const x=p.time&&D_.find(q=>q.time==p.time);ll(x||D_.at(-1))});
 }
 const spark=v=>{const a=v.slice(-26),lo=Math.min(...a),hi=Math.max(...a);return `<svg width="90" height="30" viewBox="0 0 90 30" aria-hidden="true"><polyline points="${a.map((q,i)=>(i/(a.length-1)*90).toFixed(1)+','+(28-(q-lo)/(hi-lo||1)*26).toFixed(1)).join(' ')}" fill="none" stroke="${a.at(-1)>=a[0]?'#30d158':'#ff453a'}" stroke-width="1.5"/></svg>`};
 
@@ -123,7 +172,7 @@ const spark=v=>{const a=v.slice(-26),lo=Math.min(...a),hi=Math.max(...a);return 
 const COL=["#1e4e8c","#2563a8","#17657f","#0f6b66","#334e68","#3b5b8c","#245c73","#42526e"];
 const dot=t=>`<span class="dot" style="background:${COL[[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%8]};color:#fff;text-shadow:0 1px 2px #0008">${nom(t)[0]}</span>`;
 
-let open=null,sel=null,animat=0;
+let open=null,sel=null;
 const dies=Object.entries(B.dies);
 const canvi={};dies.forEach(([d,v],i)=>{if(i)canvi[d]=Math.round((v-dies[i-1][1])*100)/100});
 let mes=(Object.entries(canvi).filter(x=>x[1]).at(-1)||dies.at(-1))[0].slice(0,7);
@@ -155,34 +204,46 @@ function bot(){
  $('calendari').innerHTML=calendari();
  $('compres').innerHTML=`<h2>Últimes compres</h2><div class="group">${B.compres.slice(-6).reverse().map(c=>`<div class="more" style="background:none;border-bottom:1px solid var(--l)"><div class="who">${dot(c.s)}<span style="flex:1;min-width:0"><b>${nom(c.s)}</b> <span class="mu sm">${dia(c.d)}</span><br><span class="sm">${c.motiu}</span></span><span style="text-align:right"><b>${usd(c.usd)}</b><br><span class="sm mu">${Math.round(c.conf*100)} % confiança</span></span></div></div>`).join('')}</div>`;
  if(B.ultima)$('accions').insertAdjacentHTML('beforeend',`<p class="mu sm">Última anàlisi: ${B.ultima}. El servidor analitza de dilluns a divendres a les 16:45 i les 19:30.</p>`);
- chart($('eq'),dies.map(x=>x[1]),dies.map(x=>dia(x[0])),[],'$');
- if(animat)$('eq').querySelector('.line').style.animation='none';animat=1;
+ compte();
 }
 
 /* oportunitats */
 const all=[...S.llista.map(s=>({...(S.candidates.find(c=>c.accio==s.accio)||{}),...s,mine:1})),...S.candidates.filter(c=>!S.llista.some(s=>s.accio==c.accio))];
-let cur=all[0].accio,rang=104;
+for(const [t,n] of Object.entries(S.notes||{}))if(Array.isArray(n)&&n.length==2)NOTES[t]=n;
+let cur=all[0].accio,rang='1a';
+for(const s of all)if(!NOM[s.accio]&&s.nom)NOM[s.accio]=s.nom;
+const INV={'VIV.PA':'vivendi','ORSTED.CO':'dong-energy-as','AMP.MI':'amplifon','NOVO-B.CO':'novo-nordisk','FUR.AS':'fugro','FCT.MI':'fincantieri-spa','WPP.L':'wpp','P911.DE':'dr-ing-hc-f-porsche-prf','ENT.L':'gvc-holdings-plc','BOL.PA':'bollore-s.a.','LEG.DE':'leg-immobilien-ag','AFX.DE':'carl-zeiss-medi-exch','RNO.PA':'renault','SIKA.SW':'sika-i','BMW.DE':'bay-mot-werke','AUTO.L':'auto-trader-group-plc','HIK.L':'hikma-pharmaceuticals',...S.investing};
+const inv=t=>/^[a-z0-9._-]+$/.test(INV[t]||'')?`https://es.investing.com/equities/${INV[t]}-chart`:'https://es.investing.com/search/?q='+encodeURIComponent(nom(t));
 const falta=s=>s.falta<=0?'ja ha passat':'falta '+f(s.falta,1)+' %';
 let filtre='totes';
-const FIL={totes:['Totes',s=>1],punt:['A punt',s=>s.falta>0&&s.falta<2],passat:['Ja han passat',s=>s.falta<=0],meves:['La llista',s=>s.mine],seg:['Segueixo',s=>D[s.accio]?.v=='Sí']};
-const item=s=>`<button class="row" data-t="${s.accio}" aria-expanded="${s.accio==cur}"><span class="who">${dot(s.accio)}<span style="min-width:0"><b>${nom(s.accio)}</b><span class="mu sm">Comprar a ${f(s.comprar)}</span></span></span>${spark(s.grafic)}<span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="font-size:12px">${falta(s)}</span></button>`;
+const FIL={totes:['Totes',s=>1],punt:['A punt',s=>s.falta>0&&s.falta<2],passat:['Ja han passat',s=>s.falta<=0],meves:['Les vostres',s=>s.mine],seg:['Segueixo',s=>D[s.accio]?.v=='Sí']};
+const item=s=>`<button class="row" data-t="${s.accio}" aria-expanded="${s.accio==cur}"><span class="who">${dot(s.accio)}<span style="min-width:0"><b>${nom(s.accio)}</b><span class="mu sm">Comprar a ${f(s.activar??s.comprar)}</span></span></span>${spark(s.grafic)}<span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="font-size:12px">${falta(s)}</span></button>`;
+const fila=s=>`<div class="fila">${item(s)}<a class="inv" href="${inv(s.accio)}" target="_blank" rel="noopener" aria-label="Gràfic de ${nom(s.accio)} a Investing">Investing</a></div>`;
+const EXPL={totes:"Totes les que surten avui: les que troba el sistema i les que vau triar.",punt:"Els falta menys d’un 2 % per trencar el sostre del lateral.",passat:"El preu ja és per sobre del punt de compra.",meves:"Les que vau triar vosaltres mirant els gràfics.",seg:"Les que heu marcat amb «Sí»."};
 function list(){
  const a=all.filter(FIL[filtre][1]).sort((x,y)=>(x.falta<=0)-(y.falta<=0)||x.falta-y.falta);
  const top=all.filter(s=>s.falta>0).sort((x,y)=>x.falta-y.falta).slice(0,3);
  $('list').innerHTML=`<h2>Les que estan més a prop</h2><div class="tiles">${top.map((s,i)=>`<button class="tile t${[1,4,5][i]}" data-t="${s.accio}"><span>${nom(s.accio)}</span><b>${f(s.falta,1)} %</b><span>per trencar</span></button>`).join('')}</div>
  <div class="chips">${Object.entries(FIL).map(([k,[n,fn]])=>`<button data-f="${k}" aria-pressed="${k==filtre}">${n} ${all.filter(fn).length}</button>`).join('')}</div>
- <div class="group" style="margin-top:12px">${a.length?a.map(item).join(''):'<p style="padding:14px 16px;margin:0">Encara no en segueixes cap. Obre una acció i prem «Sí».</p>'}</div>`;
+ <p class="mu sm" style="margin:8px 0 0">${EXPL[filtre]}</p>
+ <div class="group" style="margin-top:12px">${a.length?a.map(fila).join(''):'<p style="padding:14px 16px;margin:0">Encara no en segueixes cap. Obre una acció i prem «Sí».</p>'}</div>`;
 }
 function det(){
  const s=all.find(x=>x.accio==cur),d=D[cur]||{},n=NOTES[cur];
- $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${[[13,'3 M'],[26,'6 M'],[52,'1 A'],[104,'2 A']].map(([w,t])=>`<button data-r="${w}" aria-pressed="${rang==w}">${t}</button>`).join('')}</div></div>
- <div class="big" style="font-size:38px;margin-top:10px">${f(s.preu)}</div><div class="tiles"><div class="tile t1"><span>Comprar a</span><b>${f(s.comprar)}</b></div><div class="tile t3"><span>Stop</span><b>${f(s.stop)}</b></div><div class="tile ${s.falta<=0?'t2':'t5'}"><span>${s.falta<=0?'Estat':'Falta'}</span><b>${s.falta<=0?'Passada':f(s.falta,1)+' %'}</b></div></div><div id="ch"></div>
+ const ent=s.activar??s.comprar,pc=v=>Math.round((v/ent-1)*1000)/10,lluny=s.limit&&s.preu>s.limit;
+ const fi=(t,m,v,cl='')=>`<tr><td>${t}<small>${m}</small></td><td class="${cl}">${v}</td></tr>`;
+ $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${Object.entries(RANGS).map(([k,[t]])=>`<button data-r="${k}" aria-pressed="${rang==k}">${t}</button>`).join('')}</div></div>
+ <div class="big" style="font-size:38px;margin-top:10px">${f(s.preu)}</div><span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="display:inline-block">${falta(s)}</span>
+ <div class="lg" id="lgs"></div><div class="gr alt" id="ch"></div><p class="mu sm" style="margin:0">La línia blava clara és la mitjana de 50 espelmes. Les barres de baix són el volum.</p>
+ <a class="obre" href="${inv(cur)}" target="_blank" rel="noopener">Obrir el gràfic a Investing</a>
+ ${lluny?'<div class="note">El preu ja ha passat el límit de compra: no s’ha de perseguir. Els nivells queden com a referència.</div>':''}
+ <table class="niv">${fi('Compra: preu d’activació (stop)','L’ordre s’activa quan trenca el sostre del lateral',f(ent))}${s.limit?fi('Compra: preu límit','No es paga més d’això',f(s.limit)):''}${fi('Stop de pèrdues','Sota el suport del lateral, com a molt un 12 %',`${f(s.stop)} (${sg(pc(s.stop))} %)`,'dn')}${s.objectiu?fi('Objectiu','L’alçada del lateral sumada al sostre',`${f(s.objectiu)} (${sg(pc(s.objectiu))} %)`,'up'):''}</table>
+ <p class="mu sm">Amb 100 € comprats a ${f(ent)}: si salta el stop perds uns ${f(Math.abs(pc(s.stop)),0)} €${s.objectiu?`, i si arriba a l’objectiu guanyes uns ${f(pc(s.objectiu),0)} €`:''}, sense comissions ni salts de preu. Són regles automàtiques del sistema, sense provar amb dades passades; no són un consell d’inversió.</p>
  ${s.caiguda?`<p style="margin:12px 0">Va caure un <b>${s.caiguda} %</b> i fa <b>${s.setmanes} setmanes</b> que es mou de costat.</p>`:''}
- <p class="mu sm">Si hi poses 100 € i salta el stop, perds uns 10 € (sense comptar comissions ni salts de preu).</p>
- ${n?`<div class="two"><div><b class="up">A favor</b><br>${n[0]}</div><div><b class="dn">En contra</b><br>${n[1]}</div></div>`:'<p class="mu">Surt pel gràfic. Les notícies i els comptes encara no s’han mirat.</p>'}
+ ${n?`<div class="two"><div><b class="up">A favor</b><br>${net(n[0])}</div><div><b class="dn">En contra</b><br>${net(n[1])}</div></div>`:'<p class="mu">Surt pel gràfic. Les notícies i els comptes encara no s’han mirat.</p>'}
  <p style="margin:14px 0 8px"><b>La compraries?</b></p><div class="seg">${['Sí','No'].map(v=>`<button data-d="${v}" aria-pressed="${d.v==v}">${v}</button>`).join('')}</div>
  <textarea id="why" aria-label="Per què" placeholder="Per què?">${(d.why||'').replace(/</g,'&lt;')}</textarea>`;
- chart($('ch'),s.grafic.slice(-rang),null,[[s.comprar,'#0a84ff','Comprar'],[s.stop,'#ff453a','Stop']],'');
+ espelmes(s);
 }
 $('sub').innerHTML=`Revisat el ${dia(S.generat||S.data).replace(/\.$/,'')}. ${S.llegides} accions d’Europa revisades. <button class="link" id="an">Analitzar ara</button> <span id="estat" role="status"></span>`;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset;
@@ -193,7 +254,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id=='menu')calaix(1);
  if(k.p){open=open==k.p?null:k.p;bot()}
  if(k.t){cur=k.t;list();det();if(movil()&&!$('det').classList.contains('on')){history.pushState({full:1},'');obrir(1)}}
- if(k.r){rang=+k.r;det()}
+ if(k.r){rang=k.r;det()}
+ if(k.rc!==undefined){rangC=+k.rc;compte()}
  if(k.d){D[cur]={v:k.d,why:$('why').value};save();list();det()}
  if('x' in k)history.back();
  if(b.id=='an')analitzar()});
@@ -239,8 +301,8 @@ async function analitzar(){
  const b=$('an');b.disabled=true;estat('Enviant…');
  try{const r=await fetch(API,{method:'POST'}),j=await r.json();estat(j.missatge);
   if(!r.ok){b.disabled=false;return}
-  let n=0;const t=setInterval(async()=>{try{const nou=JSON.parse(await llegir('setmanal.json'));if(nou.generat&&nou.generat!=S.generat){clearInterval(t);estat('Llest. Actualitzant…');location.reload()}}catch(e){}
-   if(++n>40){clearInterval(t);b.disabled=false;estat('Està trigant més del normal. Torna d’aquí a una estona.')}},15000);
+  let n=0;const t=setInterval(async()=>{try{const nou=JSON.parse(await llegir(j.claude?'noticies.json':'setmanal.json'));if(nou.generat&&nou.generat!=(j.claude?S.noticies:S.generat)){clearInterval(t);estat('Llest. Actualitzant…');location.reload()}}catch(e){}
+   if(++n>(j.claude?100:40)){clearInterval(t);b.disabled=false;estat('Està trigant més del normal. Torna d’aquí a una estona.')}},15000);
  }catch(e){b.disabled=false;estat('No s’ha pogut connectar. Torna-ho a provar.')}
 }
 bot();list();det();vista();rellotge();setInterval(rellotge,1000);
