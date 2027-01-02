@@ -30,6 +30,7 @@ def darrer_preu(ticker):
 
 
 def complert(avis, preu):
+    preu = round(preu, 2)  # el preu de Yahoo porta decimals de sobra
     return preu >= avis["preu"] if avis["sentit"] == "sobre" else preu <= avis["preu"]
 
 
