@@ -66,7 +66,9 @@ earnings_blackout_days: 2
 # No new equity buy while the S&P 500 is below its 50-day average.
 block_buys_in_falling_market: true
 # false: the model's own sells are ignored for positions with a stop the bot watches.
-model_sells: false
+model_sells: true
+# Once a bot-watched position is up this much, its stop moves to the entry price. 0 disables.
+breakeven_after_gain_pct: 5.0
 # Send the model the S&P 500 trend and 3 market headlines with each symbol.
 market_context: true
 

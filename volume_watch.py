@@ -90,6 +90,36 @@ def get_managed_exit_levels(db_path: str) -> Dict[str, Tuple[Optional[float], Op
     return {str(sym): (stop, take) for sym, stop, take in rows}
 
 
+def raise_stops_to_entry(db_path: str, gain_pct: float) -> List[str]:
+    """Move the stop to the entry price once a watched position is up `gain_pct`.
+
+    Only ever raises a stop, never lowers one, and places no order.
+    """
+    if not gain_pct or gain_pct <= 0 or not db_path or not os.path.exists(db_path):
+        return []
+    raised: List[str] = []
+    conn = sqlite3.connect(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT symbol, avg_entry_price, stop_loss_price FROM simulated_positions "
+            "WHERE qty > 0 AND stop_loss_price < avg_entry_price"
+        ).fetchall()
+        for symbol, entry, _stop in rows:
+            try:
+                price = data_fetcher.latest_price(data_fetcher.fetch_ohlcv(symbol, period="5d", interval="15m"))
+            except Exception as exc:  # noqa: BLE001
+                print(f"  [volume_watch] {symbol}: price unavailable ({exc}); stop unchanged")
+                continue
+            if price >= entry * (1 + gain_pct / 100):
+                conn.execute("UPDATE simulated_positions SET stop_loss_price = ? WHERE symbol = ?", (entry, symbol))
+                raised.append(symbol)
+                print(f"  [volume_watch] {symbol}: up {gain_pct:g}%, stop moved to entry {entry:.6g}")
+        conn.commit()
+    finally:
+        conn.close()
+    return raised
+
+
 # ----------------------------------------------------------------------- analysis
 
 
@@ -213,6 +243,8 @@ def run_watch(
     equities_open = _is_market_open()
     now = now if now is not None else time.time()
     wake_state = load_wake_state(wake_state_path)
+    if equities_open:
+        raise_stops_to_entry(config.get("db_path", ""), float(config.get("breakeven_after_gain_pct") or 0))
     managed_exits = get_managed_exit_levels(config.get("db_path", ""))
     held_symbols = get_held_symbols(positions_path) | set(managed_exits)
 
