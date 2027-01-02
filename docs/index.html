@@ -74,11 +74,20 @@ body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24
 @media(min-width:861px){.cols{grid-template-columns:330px minmax(0,1fr)}#list .row{grid-template-columns:minmax(0,1fr) auto}#list .row svg{display:none}}
 .clau{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#c7c7cc;margin:4px 0}.clau i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
 @media(min-width:861px){.cols .tile b{font-size:19px;white-space:nowrap}.cols .tile{padding:12px 10px}#list .dot{display:none}}
+.peu{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.avis{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.avis label{width:100%;font-weight:600}.avis p{width:100%;margin:0;min-height:18px}
+.avis input,.avis select{font:inherit;color:#fff;background:var(--c2);border:0;border-radius:10px;padding:10px 12px;min-height:44px;min-width:0}.avis input{width:130px}
+.primari{background:var(--bl);font-weight:600;border-radius:10px;padding:10px 16px;min-height:44px}
+.fav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px}.fav+.fav{border-top:1px solid var(--l)}.fav b,.fav .mu{display:block}
+#avisos{max-width:820px}
+@media(min-width:1100px){.w{max-width:2400px;padding-left:32px;padding-right:32px}.shell{grid-template-columns:200px minmax(0,1fr) 300px;gap:32px}.shell.ampla{grid-template-columns:200px minmax(0,1fr)}#resum .gr{height:clamp(320px,46vh,640px)}}
+@media(min-width:1500px){body{font-size:18px}.cols{grid-template-columns:420px minmax(0,1fr);gap:28px}.det{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start;padding:24px}.det .gr.alt{height:clamp(440px,64vh,980px)}.dd>:first-child{margin-top:0}
+nav button{font-size:19px;min-height:54px}.row{padding:16px 18px}.sm,.lg,.clau,.niv,.inv,.chips button,.seg button{font-size:15px}.stats b{font-size:20px}.cal>*{min-height:90px;font-size:15px}.cal b{font-size:18px}}
 </style><script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
-<div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button><button data-v="hisenda">Hisenda</button></nav>
+<div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button><button data-v="avisos">Avisos</button></nav>
 <main><section id="resum"><div id="inici"><p class="mu">Carregant les dades…</p></div><div id="accions"></div></section><section id="calendari" hidden></section><section id="compres" hidden></section>
-<section id="hisenda" hidden></section><section id="opo" hidden><p class="mu" id="sub"></p><div class="cols"><div id="list"></div><div class="det" id="det"></div></div></section></main><aside id="estats" aria-label="Estat del servei"></aside></div>
+<section id="avisos" hidden></section><section id="opo" hidden><p class="mu" id="sub"></p><div class="cols"><div id="list"></div><div class="det" id="det"></div></div></section></main><aside id="estats" aria-label="Estat del servei"></aside></div>
 <div id="veil"></div>
 </div>
 <script>
@@ -158,17 +167,19 @@ function espelmes(s){
   $('lgs').innerHTML=`${dh(x.time)}: obre <b>${f(x.open)}</b> màx. <b>${f(x.high)}</b> mín. <b>${f(x.low)}</b> tanca <b>${f(x.close)}</b> <span class="${d<0?'dn':'up'}">${sg(d)} %</span>${x.vol?` volum <b>${x.vol>=1e6?f(x.vol/1e6,1)+' M':f(Math.round(x.vol/1e3))+' mil'}</b>`:''}`};
  ll(D_.at(-1));
  const c=base('accio',$('ch'));if(!c)return;
- const niv=[s.activar??s.comprar,s.stop,s.objectiu].filter(Boolean);
+ const menys=D.lin=='menys',niv=[s.activar??s.comprar,s.stop,s.objectiu].filter(Boolean);
  const k=c.addCandlestickSeries({upColor:'#30d158',downColor:'#ff453a',borderVisible:false,wickUpColor:'#30d158',wickDownColor:'#ff453a',
   autoscaleInfoProvider:o=>{const r=o();if(r){r.priceRange.minValue=Math.min(r.priceRange.minValue,...niv);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,...niv)}return r}});
  k.setData(D_);
+ if(!menys){
  const v=c.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
  v.setData(D_.map(x=>({time:x.time,value:x.vol,color:x.close>=x.open?'rgba(48,209,88,.35)':'rgba(255,69,58,.35)'})));
  c.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});k.priceScale().applyOptions({scaleMargins:{top:.08,bottom:.2}});
  const m=c.addLineSeries({color:'#9ecbff',lineWidth:1,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});
  let sum=0;m.setData(D_.flatMap((x,i)=>{sum+=x.close;if(i>=50)sum-=D_[i-50].close;return i<49?[]:[{time:x.time,value:sum/50}]}));
- linia(k,s.activar??s.comprar,'#0a84ff','Comprar',0);if(s.limit)linia(k,s.limit,'#0a84ff','Límit',1);
- linia(k,s.stop,'#ff453a','Stop',0);if(s.objectiu)linia(k,s.objectiu,'#30d158','Objectiu',0);if(s.suport)linia(k,s.suport,'#98989f','Suport',1);
+ }
+ linia(k,s.activar??s.comprar,'#0a84ff','Comprar',0);if(s.limit&&!menys)linia(k,s.limit,'#0a84ff','Límit',1);
+ linia(k,s.stop,'#ff453a','Stop',0);if(s.objectiu)linia(k,s.objectiu,'#30d158','Objectiu',0);if(s.suport&&!menys)linia(k,s.suport,'#98989f','Suport',1);
  const ajusta=()=>{if(G.accio==c)c.timeScale().setVisibleLogicalRange({from:D_.length-vist.length,to:D_.length+2})};ajusta();requestAnimationFrame(()=>requestAnimationFrame(ajusta));setTimeout(ajusta,200);
  c.subscribeCrosshairMove(p=>{const x=p.time&&D_.find(q=>q.time==p.time);ll(x||D_.at(-1))});
 }
@@ -222,10 +233,10 @@ const INV={'VIV.PA':'vivendi','ORSTED.CO':'dong-energy-as','AMP.MI':'amplifon','
 const inv=t=>/^[a-z0-9._-]+$/.test(INV[t]||'')?`https://es.investing.com/equities/${INV[t]}-chart`:'https://es.investing.com/search/?q='+encodeURIComponent(nom(t));
 const falta=s=>s.falta<=0?'ja ha passat':'falta '+f(s.falta,1)+' %';
 let filtre='totes';
-const FIL={totes:['Totes',s=>1],punt:['A punt',s=>s.falta>0&&s.falta<2],passat:['Ja han passat',s=>s.falta<=0],meves:['Les vostres',s=>s.mine],seg:['Segueixo',s=>D[s.accio]?.v=='Sí']};
+const FIL={totes:['Totes',s=>1],punt:['A punt',s=>s.falta>0&&s.falta<2],passat:['Ja han passat',s=>s.falta<=0],seg:['Segueixo',s=>D[s.accio]?.v=='Sí']};
 const item=s=>`<button class="row" data-t="${s.accio}" aria-expanded="${s.accio==cur}"><span class="who">${dot(s.accio)}<span style="min-width:0"><b>${nom(s.accio)}</b><span class="mu sm">Comprar a ${f(s.activar??s.comprar)}</span></span></span>${spark(s.grafic)}<span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="font-size:12px">${falta(s)}</span></button>`;
 const fila=s=>`<div class="fila">${item(s)}<a class="inv" href="${inv(s.accio)}" target="_blank" rel="noopener" aria-label="Gràfic de ${nom(s.accio)} a Investing">Investing</a></div>`;
-const EXPL={totes:"Totes les que surten avui: les que troba el sistema i les que vau triar.",punt:"Els falta menys d’un 2 % per trencar el sostre del lateral.",passat:"El preu ja és per sobre del punt de compra.",meves:"Les que vau triar vosaltres mirant els gràfics.",seg:"Les que heu marcat amb «Sí»."};
+const EXPL={totes:"Totes les que surten avui.",punt:"Els falta menys d’un 2 % per trencar el sostre del lateral.",passat:"El preu ja és per sobre del punt de compra.",seg:"Les que heu marcat amb «Sí»."};
 function list(){
  const a=all.filter(FIL[filtre][1]).sort((x,y)=>(x.falta<=0)-(y.falta<=0)||x.falta-y.falta);
  const top=all.filter(s=>s.falta>0).sort((x,y)=>x.falta-y.falta).slice(0,3);
@@ -238,9 +249,13 @@ function det(){
  const s=all.find(x=>x.accio==cur),d=D[cur]||{},n=NOTES[cur];
  const ent=s.activar??s.comprar,pc=v=>Math.round((v/ent-1)*1000)/10,lluny=s.limit&&s.preu>s.limit;
  const fi=(t,m,v,cl='')=>`<tr><td>${t}<small>${m}</small></td><td class="${cl}">${v}</td></tr>`;
- $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${Object.entries(RANGS).map(([k,[t]])=>`<button data-r="${k}" aria-pressed="${rang==k}">${t}</button>`).join('')}</div></div>
+ $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="dg"><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${Object.entries(RANGS).map(([k,[t]])=>`<button data-r="${k}" aria-pressed="${rang==k}">${t}</button>`).join('')}</div></div>
  <div class="big" style="font-size:38px;margin-top:10px">${f(s.preu)}</div><span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="display:inline-block">${falta(s)}</span>
- <div class="lg" id="lgs"></div><div class="gr alt" id="ch"></div><div class="clau"><span><i style="background:#0a84ff"></i>Compra i límit</span><span><i style="background:#ff453a"></i>Stop</span><span><i style="background:#30d158"></i>Objectiu</span><span><i style="background:#98989f"></i>Suport</span><span><i style="background:#9ecbff"></i>Mitjana de 50</span></div><p class="mu sm" style="margin:0">Els números de la dreta són els preus de cada línia. Les barres de baix són el volum.</p>
+ <div class="lg" id="lgs"></div><div class="gr alt" id="ch"></div>
+ <div class="peu"><div class="clau">${(D.lin=='menys'?[['#0a84ff','Compra'],['#ff453a','Stop'],['#30d158','Objectiu']]:[['#0a84ff','Compra i límit'],['#ff453a','Stop'],['#30d158','Objectiu'],['#98989f','Suport'],['#9ecbff','Mitjana de 50']]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
+ <div class="seg"><button data-lin="menys" aria-pressed="${D.lin=='menys'}">Menys línies</button><button data-lin="tot" aria-pressed="${D.lin!='menys'}">Totes</button></div></div>
+ <p class="mu sm" style="margin:0">Els números de la dreta són els preus de cada línia.${D.lin=='menys'?'':' Les barres de baix són el volum.'}</p></div><div class="dd">
+ <div class="avis"><label for="ap">Avisa’m quan arribi a</label><input id="ap" inputmode="decimal" value="${String(ent).replace('.',',')}"><button class="primari" data-crear="det">Crear avís</button><p class="mu sm" id="am" role="status"></p></div>
  <a class="obre" href="${inv(cur)}" target="_blank" rel="noopener">Obrir el gràfic a Investing</a>
  ${lluny?'<div class="note">El preu ja ha passat el límit de compra: no s’ha de perseguir. Els nivells queden com a referència.</div>':''}
  <table class="niv">${fi('Compra: preu d’activació (stop)','L’ordre s’activa quan trenca el sostre del lateral',f(ent))}${s.limit?fi('Compra: preu límit','No es paga més d’això',f(s.limit)):''}${fi('Stop de pèrdues','Sota el suport del lateral, com a molt un 12 %',`${f(s.stop)} (${sg(pc(s.stop))} %)`,'dn')}${s.objectiu?fi('Objectiu','L’alçada del lateral sumada al sostre',`${f(s.objectiu)} (${sg(pc(s.objectiu))} %)`,'up'):''}</table>
@@ -248,7 +263,7 @@ function det(){
  ${s.caiguda?`<p style="margin:12px 0">Va caure un <b>${s.caiguda} %</b> i fa <b>${s.setmanes} setmanes</b> que es mou de costat.</p>`:''}
  ${n?`<div class="two"><div><b class="up">A favor</b><br>${net(n[0])}</div><div><b class="dn">En contra</b><br>${net(n[1])}</div></div>`:'<p class="mu">Surt pel gràfic. Les notícies i els comptes encara no s’han mirat.</p>'}
  <p style="margin:14px 0 8px"><b>La compraries?</b></p><div class="seg">${['Sí','No'].map(v=>`<button data-d="${v}" aria-pressed="${d.v==v}">${v}</button>`).join('')}</div>
- <textarea id="why" aria-label="Per què" placeholder="Per què?">${(d.why||'').replace(/</g,'&lt;')}</textarea>`;
+ <textarea id="why" aria-label="Per què" placeholder="Per què?">${(d.why||'').replace(/</g,'&lt;')}</textarea></div>`;
  espelmes(s);
 }
 $('sub').innerHTML=`Revisat el ${dia(S.generat||S.data).replace(/\.$/,'')}. ${S.llegides} accions d’Europa revisades. <button class="link" id="an">Analitzar ara</button> <span id="estat" role="status"></span>`;
@@ -262,6 +277,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(k.t){cur=k.t;list();det();if(movil()&&!$('det').classList.contains('on')){history.pushState({full:1},'');obrir(1)}}
  if(k.r){rang=k.r;det()}
  if(k.rc!==undefined){rangC=+k.rc;compte()}
+ if(k.lin){D.lin=k.lin;save();det()}
+ if(k.crear)crearAvis(k.crear);
+ if(k.treu)demana({accio:'esborrar',id:k.treu},$('am2'));
+ if(b.id=='push')activar();
  if(k.d){D[cur]={v:k.d,why:$('why').value};save();list();det()}
  if('x' in k)history.back();
  if(b.id=='an')analitzar()});
@@ -271,29 +290,56 @@ const movil=()=>matchMedia('(max-width:860px)').matches;
 function obrir(v){$('det').classList.toggle('on',!!v);document.body.classList.toggle('fix',!!v);if(v)$('det').scrollTop=0}
 function calaix(v){$('nav').classList.toggle('on',!!v);$('veil').classList.toggle('on',!!v)}
 $('veil').onclick=()=>calaix(0);
-/* Hisenda: vendes per any, en dòlars i en euros aproximats */
-async function hisenda(){
- const el=$('hisenda'),any=B.vendes.length?B.vendes.map(o=>o.d.slice(0,4)).sort().at(-1):'2026',V=B.vendes.filter(o=>o.d.startsWith(any)).sort((a,b)=>a.d.localeCompare(b.d));
- let T={};try{const j=await (await fetch(`https://api.frankfurter.dev/v1/${any}-01-01..${any}-12-31?base=USD&symbols=EUR`)).json();T=j.rates||{}}catch(e){}
- const dies=Object.keys(T).sort(),canvi=d=>{const x=dies.filter(k=>k<=d).at(-1);return x?T[x].EUR:null};
- const eur=v=>v==null?'–':`<span class="${v<0?'dn':'up'}">${sg(Math.round(v*100)/100)} €</span>`;
- const E=V.map(o=>canvi(o.d)==null?null:o.g*canvi(o.d)),tot=V.reduce((a,o)=>a+o.g,0),totE=E.every(x=>x!=null)?E.reduce((a,x)=>a+x,0):null;
- const fila=(t,m,v='')=>`<tr><td>${t}<small>${m}</small></td><td>${v}</td></tr>`;
- el.innerHTML=`<h2>Hisenda ${any}</h2>
- <div class="stats"><div>Vendes<b>${V.length}</b></div><div>Resultat en dòlars<b class="${tot<0?'dn':'up'}">${sg(Math.round(tot*100)/100)} $</b></div><div>Resultat en euros, aproximat<b>${eur(totE)}</b></div></div>
- <h3>S’ha de declarar?</h3>
- <table class="niv">${fila('Si ja fa la renta, o té sou, pensió o és autònom','Les vendes d’accions no porten retenció: s’han de posar a la renta encara que siguin pocs diners.','Sí')}${fila('Si no té cap altre ingrés','No cal si tot junt no passa de 1.000 € i les pèrdues no arriben a 500 €.','No')}</table>
- <h3>Què s’ha de fer</h3>
- <table class="niv">${fila('Quan','La renda del '+any+' es presenta del 6 d’abril al 30 de juny de '+(+any+1)+'.')}${fila('On','A l’apartat de guanys i pèrdues per venda d’accions (base de l’estalvi), venda per venda i en euros.')}${fila('Si surt pèrdua','No es paga res, i declarada es pot restar de guanys dels 4 anys següents.')}${fila('Si surt guany','Es paga des del 19 % del guany.')}${fila('Regla dels 2 mesos','Si es ven perdent i es torna a comprar la mateixa acció abans o després de 2 mesos, aquesta pèrdua encara no es pot restar.')}${fila('Dividends','Si n’hi ha hagut, també es declaren.')}${fila('Model 720','Només si el que hi ha fora d’Espanya passa de 50.000 €.')}</table>
- <h3>Vendes del ${any}</h3>
- <table class="niv">${V.map((o,i)=>fila(nom(o.s),dia(o.d),`${sg(o.g)} $<small>${eur(E[i])}</small>`)).join('')}</table>
- <div class="note">Aquesta llista surt del registre del bot i pot no ser completa. Per a la renta s’ha de fer servir l’extracte d’Alpaca i confirmar-ho amb un gestor. Els euros són aproximats, amb el canvi del dia de la venda.</div>
- <p class="sm"><a style="color:var(--bl)" href="https://sede.agenciatributaria.gob.es" target="_blank" rel="noopener">Web de l’Agència Tributària</a></p>`;
+/* avisos de preu */
+const apia=()=>API.replace('analitzar','avisos');
+let AV=null;
+async function demana(cos,on){
+ const codi=D.codi||prompt('Codi dels avisos');if(!codi)return false;
+ on.textContent='Enviant…';
+ try{const r=await fetch(apia(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...cos,codi})}),j=await r.json();
+  if(r.status==403){delete D.codi}else if(r.ok)D.codi=codi;save();
+  if(j.avisos){AV=j.avisos;if(!$('avisos').hidden)pinta()}
+  const o=$(on.id)||on;o.textContent=j.missatge;return r.ok}catch(e){on.textContent='No s’ha pogut connectar.';return false}
 }
-const VISTES=['resum','calendari','compres','opo','hisenda'];
+function crearAvis(des){
+ const on=$(des=='det'?'am':'am2'),t=des=='det'?cur:$('at').value,preu=+$(des=='det'?'ap':'ap2').value.trim().replace(',','.'),s=all.find(x=>x.accio==t);
+ if(!(preu>0)){on.textContent='Escriu un preu.';return}
+ demana({accio:'crear',ticker:t,preu,sentit:preu>=s.preu?'sobre':'sota'},on);
+}
+function pinta(){
+ $('al').innerHTML=!AV?'':AV.length?'<div class="group">'+AV.slice().reverse().map(a=>{const s=all.find(x=>x.accio==a.ticker),fet=s&&(a.sentit=='sobre'?s.preu>=a.preu:s.preu<=a.preu);
+  return `<div class="fav"><span><b>${net(nom(a.ticker))}</b><span class="mu sm">${a.sentit=='sobre'?'Quan pugi a':'Quan baixi a'} ${f(a.preu)}${s?`, ara ${f(s.preu)}`:''}${fet?'. Ja hi és':''}</span></span><button class="link" data-treu="${net(a.id)}">Esborrar</button></div>`}).join('')+'</div>':'<p class="mu">Encara no hi ha cap avís.</p>';
+}
+async function avisos(){
+ $('avisos').innerHTML=`<h2>Avisos de preu</h2><p class="mu">Reps una notificació quan l’acció arriba al preu. El servidor ho mira cada 15 minuts.</p>
+ <div class="avis"><select id="at" aria-label="Acció">${all.map(s=>`<option value="${net(s.accio)}">${net(nom(s.accio))} (${f(s.preu)})</option>`).join('')}</select><input id="ap2" inputmode="decimal" aria-label="Preu" placeholder="Preu"><button class="primari" data-crear="llista">Crear avís</button><p class="mu sm" id="am2" role="status"></p></div>
+ <div id="al"></div><h2>Notificacions en aquest dispositiu</h2><button class="primari" id="push">Activar notificacions</button><p class="mu sm" id="am3" role="status">A l’iPhone, primer: Compartir, «Afegir a la pantalla d’inici», i obre-la des d’allà.</p>`;
+ pinta();
+ try{const r=await fetch(apia()),j=await r.json();if(r.ok){AV=j.avisos;pinta()}else $('am2').textContent=j.missatge}catch(e){}
+}
+const b64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)),c=>c.charCodeAt(0));
+const a64=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
+/* el dispositiu es xifra amb la clau publica del servidor (web_push.py): el repositori es public */
+async function activar(){
+ const on=$('am3');
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){on.textContent='Aquest navegador no admet notificacions. A l’iPhone, afegeix la pàgina a la pantalla d’inici.';return}
+  if(await Notification.requestPermission()!='granted'){on.textContent='S’han de permetre les notificacions al navegador.';return}
+  const cfg=JSON.parse(await llegir('push_config.json'));
+  await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(cfg.vapid_public_key)});
+  const j=sub.toJSON(),rsa=await crypto.subtle.importKey('spki',b64(cfg.subscription_public_key),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify({endpoint:j.endpoint,keys:j.keys})));
+  const k=await crypto.subtle.encrypt({name:'RSA-OAEP'},rsa,await crypto.subtle.exportKey('raw',aes));
+  const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(j.endpoint)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  await demana({accio:'subscriure',dispositiu:{id,v:1,k:a64(k),iv:a64(iv),ct:a64(ct)}},on);
+ }catch(e){on.textContent='No s’han pogut activar en aquest dispositiu.'}
+}
+const VISTES=['resum','calendari','compres','opo','avisos'];
 function vista(){const v=VISTES.includes(location.hash.slice(1))?location.hash.slice(1):'resum';
  const sh=document.querySelector('.shell');sh.dataset.v=v;sh.classList.toggle('ampla',v=='opo');
- for(const x of VISTES)$(x).hidden=x!=v;if(v=='hisenda')hisenda();for(const x of $('nav').children)x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
+ for(const x of VISTES)$(x).hidden=x!=v;if(v=='avisos')avisos();for(const x of $('nav').children)x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
  obrir(0);scrollTo(0,0)}
 addEventListener('hashchange',vista);addEventListener('popstate',()=>obrir(0));
 

@@ -94,6 +94,8 @@ case "$JOB" in
     FILES="wake_state.json docs/index.html docs/signals.csv docs/config.yaml signals.csv trading_bot.db"
     ;;
   refresh)
+    # price alerts created on the dashboard; never blocks the refresh
+    "$PYTHON" avisos.py || echo "[$JOB] price alerts failed."
     "$PYTHON" position_metrics.py --config config.yaml
     FILES=""
     ;;
