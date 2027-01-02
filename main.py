@@ -1057,6 +1057,9 @@ def _process_symbol(
     why = None
     if existing_position is None:
         why = _buy_impossible(symbol, signal_input.days_to_earnings, earnings_blackout_days, book, config)
+    if why is None and existing_position is None and _falling_market_block(symbol, config):
+        why = ("El mercat va a la baixa i ara no es compra.",
+               "falling market: S&P 500 below its 50-day average")
     if why:
         skipped = TradeSignal(
             symbol=symbol, action="hold", confidence=0.0, position_size_pct=0.0,
@@ -1134,12 +1137,16 @@ def _process_symbol(
     )
 
 
+def _falling_market_block(symbol: str, config: Dict[str, Any]) -> bool:
+    return bool(config.get("block_buys_in_falling_market")
+                and symbol_config.asset_class(symbol, config) != symbol_config.CRYPTO
+                and market_context.is_falling())
+
+
 def _new_rules(final: TradeSignal, symbol: str, config: Dict[str, Any], bot_logger: BotLogger) -> TradeSignal:
     """Two switches in config.yaml. Both can only turn an order into a hold."""
     why = None
-    if (final.action == "buy" and config.get("block_buys_in_falling_market")
-            and symbol_config.asset_class(symbol, config) != symbol_config.CRYPTO
-            and market_context.is_falling()):
+    if final.action == "buy" and _falling_market_block(symbol, config):
         why = "falling market: S&P 500 below its 50-day average"
     elif final.action == "sell" and config.get("model_sells") is False:
         # Only where the bot itself watches a stop. A position without one keeps

@@ -231,10 +231,17 @@ function calendari(){
  <p style="margin:0 0 10px">Aquest mes: <b class="${tot<0?'dn':'up'}">${sg(tot)} $</b>. Dies guanyant: ${del.filter(x=>x[1]>0).length}. Dies perdent: ${del.filter(x=>x[1]<0).length}.</p><div class="cal">${c}</div>${det}`;
 }
 const conf=c=>c?`<div class="ends"><span>Confiança del bot</span><b>${Math.round(c*100)} %</b></div><div class="meter"><i style="width:${c*100}%"></i></div>`:'';
+/* el mateix resultat, restant el que ja s'ha pagat a Claude; el servidor només si se'n sap el preu */
+function despeses(val){
+ const claude=Object.values(B.us).reduce((a,m)=>a+(m.usd||0),0),base=val/(1+B.bot/100),net=Math.round((B.bot-claude/base*100)*10)/10;
+ const srv=B.srv.preu_mes?`El servidor (${f(B.srv.preu_mes)} € al mes) no hi és restat.`:'Falta restar el servidor: no en tenim el preu apuntat.';
+ return `<p class="mu sm" style="margin:-4px 0 0">${claude?`Restant Claude (${usd(Math.round(claude*100)/100)} apuntats des del gener): <b class="${net<0?'dn':'up'}">${sg(net)} %</b>. `:'Encara no hi ha cap despesa de Claude apuntada per restar. '}${srv}</p>`;
+}
 function bot(){
  const val=dies.at(-1)[1],inv=B.pos.reduce((a,p)=>a+p.ara,0),sota=B.pos.filter(p=>p.stop&&p.preu<p.stop);
  $('inici').innerHTML=`<p class="mu" style="margin:22px 0 0">Valor del compte el ${dia(B.data)}</p><div class="big">${usd(val)}</div><div id="eq"></div>
  <div class="tiles"><div class="tile t1"><span>Invertit ara</span><b>${usd(Math.round(inv))}</b></div><div class="tile t4"><span>Lliure</span><b>${usd(Math.round(val-inv))}</b></div><div class="tile ${B.bot>=B.sp?'t2':'t3'}"><span>Des del 30 de set.</span><b>${sg(B.bot)} %</b><span>La borsa (S&amp;P 500): ${sg(B.sp)} %</span></div></div>
+ ${despeses(val)}
  ${B.fallada?`<div class="note">${B.fallada}</div>`:''}
  ${sota.map(p=>`<div class="note">${nom(p.s)} està per sota del preu de protecció i continua oberta. Comprova-ho a Alpaca.</div>`).join('')}
  `;

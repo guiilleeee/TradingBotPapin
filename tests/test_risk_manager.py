@@ -327,12 +327,12 @@ def test_symbol_override_is_the_only_ceiling_left_when_no_global_cap():
     assert symbol_config.max_position_pct(config, "DOGE-USD", 8.0) == 8.0
 
 
-def test_shipped_config_has_no_global_caps_but_keeps_the_breaker():
+def test_shipped_config_caps_one_stock_and_keeps_the_breaker():
     import yaml
     with open("config.yaml", encoding="utf-8") as handle:
         config = yaml.safe_load(handle)
     assert config.get("max_risk_pct") is None
-    assert config.get("max_absolute_position_pct") is None
+    assert config.get("max_absolute_position_pct") == 25.0
     assert config["circuit_breaker_loss_pct"] == 3.0
     assert config["min_position_size_pct"] == 16.5 and config["full_size_position_pct"] == 42.0
     assert config["full_size_confidence"] == 0.70

@@ -29,13 +29,14 @@ circuit_breaker_loss_pct: 3.0
 # (0.58) gets min_position_size_pct (~16.5% of equity, ~50€ on a 300€ account);
 # size rises in a straight line to full_size_position_pct (42.0%, ~126€) at
 # full_size_confidence (0.70) and keeps rising on the same slope above it.
-# There is NO global ceiling and NO risk-per-trade backstop: max_risk_pct and
-# max_absolute_position_pct are deliberately unset (None = no limit).
+# No buy may put more than max_absolute_position_pct of equity into one stock.
+# There is no risk-per-trade backstop: max_risk_pct is deliberately unset.
 # What still limits a buy: circuit_breaker_loss_pct, the portfolio block below,
 # the symbol_overrides cap below, and the cash actually available.
 min_position_size_pct: 16.5
 full_size_position_pct: 42.0
 full_size_confidence: 0.70
+max_absolute_position_pct: 25.0
 
 # Minimum acceptable reward:risk (take-profit distance over stop-loss distance,
 # both measured from current_price) -- a structural requirement, applied

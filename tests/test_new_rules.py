@@ -54,3 +54,17 @@ def test_stop_moves_to_entry_only_after_the_gain(monkeypatch, tmp_path):
     assert dict(c.execute("select symbol,stop_loss_price from simulated_positions")) == {"UP": 100, "FLAT": 90}
     assert volume_watch.raise_stops_to_entry(db, 5) == []
     assert volume_watch.raise_stops_to_entry(db, 0) == []
+
+
+def test_one_stock_is_capped_at_a_quarter():
+    import yaml
+    with open("config.yaml", encoding="utf-8") as handle:
+        config = yaml.safe_load(handle)
+    assert config["max_absolute_position_pct"] == 25.0
+
+
+def test_falling_market_skips_only_equities(monkeypatch):
+    monkeypatch.setattr(market_context, "is_falling", lambda: True)
+    cfg = {"block_buys_in_falling_market": True}
+    assert main._falling_market_block("AAPL", cfg) is True
+    assert main._falling_market_block("AAPL", {}) is False
