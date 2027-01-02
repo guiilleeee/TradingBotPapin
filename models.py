@@ -105,6 +105,8 @@ class SignalInput(BaseModel):
     # always for crypto).
     days_to_earnings: Optional[int] = None
     entry_rules: Optional[EntryRules] = None
+    # How the overall market is doing (S&P 500 trend and headlines); None when off or unknown.
+    market_context: Optional[str] = None
 
 
 class SignalOutput(BaseModel):

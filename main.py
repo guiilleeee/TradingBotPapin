@@ -25,6 +25,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import benchmark
+import market_context
 import claude_usage
 import data_fetcher
 import execution
@@ -1013,6 +1014,7 @@ def _process_symbol(
             stop_atr_min=stop_atr_min or None,
             stop_atr_max=stop_atr_max or None,
         ),
+        market_context=market_context.summary() if config.get("market_context") else None,
     )
 
     # Recomputed per symbol so a loss taken earlier in this cycle can still trip
@@ -1089,6 +1091,8 @@ def _process_symbol(
         ),
     )
 
+    final = _new_rules(final, symbol, config, bot_logger)
+
     if final.action == "buy" and existing_position is None and book.exposures is not None:
         final = _portfolio_check(final, book, equity, config)
 
@@ -1128,6 +1132,27 @@ def _process_symbol(
         + (f" | override: {final.override_reason}" if final.override_reason else "")
         + (f" | exec: {exec_result.status} - {exec_result.message}" if exec_result else "")
     )
+
+
+def _new_rules(final: TradeSignal, symbol: str, config: Dict[str, Any], bot_logger: BotLogger) -> TradeSignal:
+    """Two switches in config.yaml. Both can only turn an order into a hold."""
+    why = None
+    if (final.action == "buy" and config.get("block_buys_in_falling_market")
+            and symbol_config.asset_class(symbol, config) != symbol_config.CRYPTO
+            and market_context.is_falling()):
+        why = "falling market: S&P 500 below its 50-day average"
+    elif final.action == "sell" and config.get("model_sells") is False:
+        # Only where the bot itself watches a stop. A position without one keeps
+        # the model's sell: it would otherwise have no way out.
+        if any(str(r["symbol"]) == symbol and r["stop_loss_price"] is not None
+               for r in bot_logger.get_all_simulated_positions()):
+            why = "model sells are off: this position exits by its stop or target"
+    if why is None:
+        return final
+    return final.model_copy(update={
+        "action": "hold", "position_size_pct": 0.0, "stop_loss_price": None,
+        "take_profit_price": None, "override_reason": why,
+    })
 
 
 def _update_ledger(

@@ -51,6 +51,9 @@ HARD RULES:
     not propose it. They never apply to a sell.
 12. For a held position, weigh days_held and unrealized_pnl_pct: a position that has
     gone nowhere for many days is capital that could work elsewhere.
+
+When market_context is present it describes the overall market. Be more demanding
+before buying when the market is weak.
 """
 
 # Appended to the base prompt in simulation mode only. This must never widen the
