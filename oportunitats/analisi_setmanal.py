@@ -48,6 +48,43 @@ def baixa():
             print(f"ERROR {t}: {e}")
 
 
+def nivells(d, setmanes, comprar):
+    """Ordre stop-limit de compra, stop de perdues i objectiu a partir del canal."""
+    b = d.iloc[-setmanes:]
+    suport = float(b.Low.quantile(.06))
+    activar = comprar * 1.005                      # ha de trencar de veritat
+    limit = comprar * 1.03                         # mes amunt no es persegueix
+    stop = max(suport * 0.98, activar * 0.88)      # sota el suport, mai mes d'un 12 %
+    objectiu = comprar + (comprar - suport)        # l'alcada del canal cap amunt
+    return {k: round(float(v), 2) for k, v in
+            dict(suport=suport, activar=activar, limit=limit, stop=stop, objectiu=objectiu).items()}
+
+
+def espelmes(d, n):
+    return [[str(i)[:10], round(float(x.Open), 2), round(float(x.High), 2), round(float(x.Low), 2),
+             round(float(x.Close), 2), int(x.Volume)] for i, x in d.iloc[-n:].iterrows()]
+
+
+def detalls(files, setmanals):
+    """Nom i espelmes (diaries i setmanals) nomes de les accions que es mostren."""
+    try:
+        import yfinance as yf
+    except ImportError:
+        yf = None
+    for f in files:
+        t = f["accio"]
+        f["setmanal"] = espelmes(setmanals[t], 260)
+        if yf is None or len(sys.argv) > 1:
+            continue
+        try:
+            tk = yf.Ticker(t)
+            f["diari"] = espelmes(tk.history(period="1y", interval="1d", auto_adjust=True)
+                                  [["Open", "High", "Low", "Close", "Volume"]].dropna(), 260)
+            f["nom"] = tk.info.get("shortName") or t
+        except Exception as e:
+            print(f"ERROR detalls {t}: {e}")
+
+
 def de_carpeta(carpeta):
     for f in glob.glob(os.path.join(carpeta, "*.csv")):
         t = os.path.basename(f)[:-4]
@@ -56,7 +93,7 @@ def de_carpeta(carpeta):
 
 
 def main():
-    candidates, llista, llegides, ultima = [], [], 0, ""
+    candidates, llista, llegides, ultima, setmanals = [], [], 0, "", {}
     for t, d in (de_carpeta(sys.argv[1]) if len(sys.argv) > 1 else baixa()):
         if len(d) < 121:
             continue
@@ -65,17 +102,20 @@ def main():
         preu = round(float(d.Close.iloc[-1]), 2)
         grafic = [round(float(x), 2) for x in d.Close.iloc[-104:]]
         if t in LLISTA:
-            llista.append(dict(accio=t, preu=preu, comprar=LLISTA[t], stop=round(LLISTA[t] * .9, 2),
+            setmanals[t] = d
+            llista.append(dict(accio=t, preu=preu, comprar=LLISTA[t], **nivells(d, 26, LLISTA[t]),
                                falta=round((LLISTA[t] / preu - 1) * 100, 1), grafic=grafic))
         # un salt setmanal de mes del 80 % sol ser una dada dolenta
         if d.Close.iloc[-160:].pct_change().abs().max() > 0.8:
             continue
         m = mira(d)
         if m:
-            candidates.append(dict(accio=t, preu=preu, stop=round(m["comprar"] * .9, 2), grafic=grafic, **m))
+            setmanals[t] = d
+            candidates.append(dict(accio=t, preu=preu, grafic=grafic, **m, **nivells(d, m["setmanes"], m["comprar"])))
     if llegides < len(TICKERS) * 0.8:
         sys.exit(f"Nomes s'han llegit {llegides} de {len(TICKERS)} accions. No guardo res; torna-ho a provar.")
     candidates.sort(key=lambda x: -x["nota"])
+    detalls(candidates[:15] + llista, setmanals)
     avui = dt.date.today().isoformat()
     res = dict(generat=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), data=avui, preus_de=ultima, llegides=llegides, llista=llista, candidates=candidates[:15])
     out = Path(__file__).parent / "dashboard"
