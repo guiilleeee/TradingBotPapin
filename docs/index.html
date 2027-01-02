@@ -180,7 +180,7 @@ function det(){
  <textarea id="why" aria-label="Per què" placeholder="Per què?">${(d.why||'').replace(/</g,'&lt;')}</textarea>`;
  chart($('ch'),s.grafic.slice(-rang),null,[[s.comprar,'#0a84ff','Comprar'],[s.stop,'#ff453a','Stop']],'');
 }
-$('sub').innerHTML=`Preus del ${dia(S.preus_de).replace(/\.$/,'')}. ${S.llegides} accions d’Europa revisades. <button class="link" id="an">Analitzar ara</button> <span id="estat" role="status"></span>`;
+$('sub').innerHTML=`Revisat el ${dia(S.generat||S.data).replace(/\.$/,'')}. ${S.llegides} accions d’Europa revisades. <button class="link" id="an">Analitzar ara</button> <span id="estat" role="status"></span>`;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset;
  if(k.day){sel=k.day;bot()}
  if(k.mes){mes=k.mes;sel=null;bot()}
