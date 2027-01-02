@@ -274,7 +274,7 @@ $('veil').onclick=()=>calaix(0);
 /* Hisenda: vendes per any, en dòlars i en euros aproximats */
 async function hisenda(){
  const el=$('hisenda'),any=B.vendes.length?B.vendes.map(o=>o.d.slice(0,4)).sort().at(-1):'2026',V=B.vendes.filter(o=>o.d.startsWith(any)).sort((a,b)=>a.d.localeCompare(b.d));
- let T={};try{const j=await (await fetch(`https://api.frankfurter.app/${any}-01-01..${any}-12-31?from=USD&to=EUR`)).json();T=j.rates||{}}catch(e){}
+ let T={};try{const j=await (await fetch(`https://api.frankfurter.dev/v1/${any}-01-01..${any}-12-31?base=USD&symbols=EUR`)).json();T=j.rates||{}}catch(e){}
  const dies=Object.keys(T).sort(),canvi=d=>{const x=dies.filter(k=>k<=d).at(-1);return x?T[x].EUR:null};
  const eur=v=>v==null?'–':`<span class="${v<0?'dn':'up'}">${sg(Math.round(v*100)/100)} €</span>`;
  const E=V.map(o=>canvi(o.d)==null?null:o.g*canvi(o.d)),tot=V.reduce((a,o)=>a+o.g,0),totE=E.every(x=>x!=null)?E.reduce((a,x)=>a+x,0):null;
