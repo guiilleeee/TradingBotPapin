@@ -219,8 +219,7 @@ function estats(){
  +targeta(viu?'ok':'ko','Servidor',viu?'Connectat':'No respon',`Última dada ${fa}${viu?'':'. Comprova que estigui pagat i encès.'}`)
  +targeta('','Renovació del servidor',r?dia(r):'Sense apuntar',r&&B.srv.preu_mes?`${B.srv.preu_mes} € al mes`:'La pàgina no ho pot saber sola.')
  +targeta(B.credit=='ok'?'ok':'ko','Crèdit de Claude',B.credit=='ok'?'N’hi ha':B.credit=='no'?'Esgotat':'Sense confirmar',`${B.credit=='no'?'Sense recarregar no analitza. ':''}El saldo exacte només es veu a <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">la consola de Claude</a>.`)
- +targeta('','Claude al mes',usat?`uns ${usat} $`:'entre 4 i 11 $',usat?`Calculat amb la despesa real. Aquest mes: ${u.usd.toFixed(2).replace('.',',')} $.`:'Estimació. Quan torni a analitzar es calcularà amb la despesa real.')
- +'<div class="st"><span>Estalvi aplicat</span><ul><li>Ni matinades ni caps de setmana</li><li>No pregunta si les normes ja impedeixen comprar</li><li>Motius d’una frase</li></ul></div>';
+ +targeta('','Claude al mes',usat?`uns ${usat} $`:'entre 4 i 11 $',usat?`Calculat amb la despesa real. Aquest mes: ${u.usd.toFixed(2).replace('.',',')} $.`:'Estimació. Quan torni a analitzar es calcularà amb la despesa real.');
 }
 
 /* rellotge: el servidor analitza de dilluns a divendres a les 10:45 i les 13:30 de Nova York */
