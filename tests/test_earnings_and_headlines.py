@@ -109,12 +109,18 @@ def _cycle(tmp_logger, monkeypatch, symbol, days, config):
     return calls, seen, asked
 
 
-def test_cycle_passes_days_to_earnings_and_the_rules_to_the_model_and_blocks(tmp_logger, monkeypatch):
-    calls, seen, asked = _cycle(tmp_logger, monkeypatch, "AAPL", 1, {"earnings_blackout_days": 2})
+def test_cycle_passes_days_to_earnings_and_the_rules_to_the_model(tmp_logger, monkeypatch):
+    calls, seen, asked = _cycle(tmp_logger, monkeypatch, "AAPL", 3, {"earnings_blackout_days": 2})
     assert asked == ["AAPL"]
-    assert seen[0].days_to_earnings == 1
+    assert seen[0].days_to_earnings == 3
     assert seen[0].entry_rules.earnings_blackout_days == 2
     assert seen[0].entry_rules.min_reward_risk_ratio == 1.5
+
+
+def test_cycle_skips_the_model_when_the_blackout_already_blocks_a_new_buy(tmp_logger, monkeypatch):
+    calls, seen, asked = _cycle(tmp_logger, monkeypatch, "AAPL", 1, {"earnings_blackout_days": 2})
+    assert asked == ["AAPL"]
+    assert seen == []
     assert calls == []
 
 

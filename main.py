@@ -25,6 +25,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import benchmark
+import claude_usage
 import data_fetcher
 import execution
 import funnel
@@ -702,6 +703,8 @@ def _run_cycle_body(
             if first_error is None:
                 first_error = sanitize(f"{symbol}: {type(exc).__name__}: {exc}")
 
+    claude_usage.flush()
+
     # --- export -----------------------------------------------------------
     csv_path = config.get("csv_path", "signals.csv")
     cleared_at = history_cleared_at(config.get("history_reset_path", DEFAULT_HISTORY_RESET_PATH))
@@ -910,6 +913,24 @@ def _load_exposures(book: CycleBook, is_live: bool, sweep: SweepResult) -> None:
         book.portfolio_error = f"{type(exc).__name__}: {exc}"
 
 
+def _buy_impossible(
+    symbol: str, days_to_earnings: Optional[int], blackout_days: int,
+    book: CycleBook, config: Dict[str, Any],
+) -> Optional[Tuple[str, str]]:
+    """(Catalan reason, log reason) when risk_manager or portfolio would turn any
+    buy of `symbol` into a hold, else None."""
+    if blackout_days > 0 and days_to_earnings is not None and 0 <= days_to_earnings <= blackout_days:
+        return ("Presenta resultats aviat i les normes no deixen comprar.",
+                f"earnings in {days_to_earnings} day(s), inside the {blackout_days}-day blackout")
+    if book.exposures is not None and not book.portfolio_error:
+        limit = int(portfolio.settings_from_config(config)["max_open_positions"])
+        others = [s for s in book.exposures if s.upper() != symbol.upper()]
+        if limit and len(others) >= limit:
+            return ("Ja hi ha el màxim d'accions obertes.",
+                    f"portfolio: at the max_open_positions limit of {limit}")
+    return None
+
+
 def _portfolio_check(
     final: TradeSignal, book: CycleBook, equity: float, config: Dict[str, Any]
 ) -> TradeSignal:
@@ -1027,6 +1048,22 @@ def _process_symbol(
         )
         bot_logger.log_signal(symbol, signal_input, None, blocked, None, is_live=is_live, trigger_reason=trigger_reason)
         print(f"- {symbol}: circuit breaker tripped ({today_loss_pct:.2f}%); skipped")
+        return
+
+    # Nothing held and a buy would be refused by the rules whatever the answer:
+    # same outcome without paying for the call. A held symbol always goes to the model.
+    why = None
+    if existing_position is None:
+        why = _buy_impossible(symbol, signal_input.days_to_earnings, earnings_blackout_days, book, config)
+    if why:
+        skipped = TradeSignal(
+            symbol=symbol, action="hold", confidence=0.0, position_size_pct=0.0,
+            stop_loss_price=None, take_profit_price=None,
+            reasoning=f"{why[0]} No s'ha consultat el model.",
+            override_reason=f"{why[1]}; model call skipped", raw_action="hold",
+        )
+        bot_logger.log_signal(symbol, signal_input, None, skipped, None, is_live=is_live, trigger_reason=trigger_reason)
+        print(f"- {symbol}: {why[1]}; model call skipped")
         return
 
     raw = generate_signal(signal_input, system_prompt=settings.system_prompt)

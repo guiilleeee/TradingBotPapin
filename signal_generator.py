@@ -12,6 +12,7 @@ import os
 import time
 from typing import Any, Callable, Optional, Tuple, TypeVar
 
+import claude_usage
 from models import SignalInput, SignalOutput, TokenUsage, parse_signal_output
 from prompts import SIGNAL_JSON_SCHEMA, SYSTEM_PROMPT, build_user_prompt
 
@@ -107,9 +108,10 @@ def generate_signal(
     entry point so nothing about its behaviour or signature changes for any
     existing caller.
     """
-    output, _usage = generate_signal_with_usage(
+    output, usage = generate_signal_with_usage(
         signal_input, system_prompt=system_prompt, model=model, client=client
     )
+    claude_usage.note(usage)
     return output
 
 

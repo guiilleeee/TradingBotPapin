@@ -63,11 +63,14 @@ nav{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(260px,80vw);backgr
 #veil.on{display:block;position:fixed;inset:0;z-index:15;background:#000a}
 body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}#list .row{grid-template-columns:minmax(0,1fr) 56px 88px;gap:8px;padding:12px}#list .row svg{width:56px}#list .dot{display:none}#accions .row{gap:8px;padding:12px}.tile b{font-size:20px}.tile{padding:12px 10px}.cal b{font-size:11px}.chart text{font-size:24px}.cols{display:block}.det{position:fixed;inset:calc(48px + env(safe-area-inset-top)) 0 0;z-index:10;overflow:auto;border-radius:18px 18px 0 0;margin:0;box-shadow:0 -10px 40px #000;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1);visibility:hidden}.det.on{transform:none;visibility:visible}.x{display:block}.big{font-size:42px}.two{grid-template-columns:1fr}}
 @media(max-width:370px){#list .row{grid-template-columns:minmax(0,1fr) 40px 84px!important}#list .row svg{width:40px!important}#accions .row{grid-template-columns:minmax(0,1fr) auto 72px!important}.pill{padding:4px 5px}.dot{display:none}header h1{font-size:22px}.tiles{gap:6px}.tile b{font-size:17px}.cal{gap:3px}.cal b{font-size:10px}}
+#estats h2{margin-top:4px}.st{background:var(--c);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14px}.st b{display:block;font-size:17px;margin:2px 0}.st .mu{display:block;font-size:13px}.st.ok b{color:#30d158}.st.ko b{color:#ff6961}.st ul{margin:6px 0 0;padding-left:18px}.st a{color:var(--bl);font-weight:500}
+@media(min-width:1100px){.w{max-width:1360px}.shell{grid-template-columns:180px minmax(0,1fr) 250px}.shell.ampla{grid-template-columns:180px minmax(0,1fr)}.shell.ampla #estats{display:none}}
+@media(max-width:1099px){#estats{grid-column:2;margin-top:20px}.shell:not([data-v=resum]) #estats{display:none}}
 </style></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
 <div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button></nav>
 <main><section id="resum"><div id="inici"><p class="mu">Carregant les dades…</p></div><div id="accions"></div></section><section id="calendari" hidden></section><section id="compres" hidden></section>
-<section id="opo" hidden><p class="mu" id="sub"></p><div class="cols"><div id="list"></div><div class="det" id="det"></div></div></section></main></div>
+<section id="opo" hidden><p class="mu" id="sub"></p><div class="cols"><div id="list"></div><div class="det" id="det"></div></div></section></main><aside id="estats" aria-label="Estat del servei"></aside></div>
 <div id="veil"></div>
 </div>
 <script>
@@ -80,7 +83,7 @@ const net=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 /* resum curt de les compres antigues (els textos del bot eren llargs) */
 const RESUM={'2026-11-18 TTWO':[.62,33.58,'Salt del 7,7 % amb molt volum.'],'2026-11-20 PG':[.58,47.61,'Tendència a l’alça, però amb poc volum.'],'2026-11-24 KO':[.58,47.85,'Tendència a l’alça i encara tenia marge.'],'2026-11-25 ABBV':[.62,72.47,'Tendència a l’alça clara i amb marge.'],'2026-11-30 TSLA':[.58,47.86,'Pujada del 3,8 % amb molt volum.'],'2026-12-02 LLY':[.60,56.70,'Pujada confirmada per més volum.'],'2026-12-08 META':[.62,70.96,'Pujada amb el doble de volum.']};
 async function dadesBot(){
- const [sig,pos,bm,job]=await Promise.all([llegir('signals.csv'),llegir('positions.json'),llegir('benchmark.json'),llegir('job_status.json').catch(()=>'{}')]);
+ const [sig,pos,bm,job,us,srv]=await Promise.all([llegir('signals.csv'),llegir('positions.json'),llegir('benchmark.json'),llegir('job_status.json').catch(()=>'{}'),llegir('claude_usage.json').catch(()=>'{}'),llegir('servei.json').catch(()=>'{}')]);
  const compres={},vendes=[];
  for(const [k,[conf,usd,motiu]] of Object.entries(RESUM)){const [d,s]=k.split(' ');compres[k]={d,s,conf,usd,motiu}}
  for(const x of csv(sig)){if(x.execution_status!='success')continue;const d=diaMadrid(x.timestamp),s=x.symbol,usd=Math.round((+x.qty||0)*(+x.fill_price||0)*100)/100;
@@ -89,7 +92,7 @@ async function dadesBot(){
  const llista=Object.values(compres).sort((a,b)=>a.d.localeCompare(b.d));
  const punts=JSON.parse(bm).points,dies={};punts.forEach(p=>dies[diaMadrid(p.t)]=p.equity);
  const ult=punts.at(-1),cicles=(JSON.parse(job).runs||[]).filter(r=>r.job=='cycle').sort((a,b)=>a.started_at.localeCompare(b.started_at)),u=cicles.at(-1);
- return {ultima:u?new Date(u.started_at).toLocaleString('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(u.status=='failed'?', ha fallat':', correcta'):'',data:ult.t,dies,bot:ult.bot_pct,sp:ult.benchmark_pct,compres:llista,vendes,
+ return {vist:JSON.parse(pos).generated_at,credit:!u?'':u.status!='failed'?'ok':/credit balance is too low/.test(u.error)?'no':'error',us:JSON.parse(us),srv:JSON.parse(srv),ultima:u?new Date(u.started_at).toLocaleString('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(u.status=='failed'?', ha fallat':', correcta'):'',data:ult.t,dies,bot:ult.bot_pct,sp:ult.benchmark_pct,compres:llista,vendes,
   fallada:u&&u.status=='failed'?(/credit balance is too low/.test(u.error)?'El bot no està analitzant: no queda crèdit a l’API de Claude.':'L’última anàlisi del bot va fallar.'):'',
   pos:JSON.parse(pos).positions.map(p=>({s:p.symbol,invertit:p.qty*p.avg_entry_price,ara:p.qty*p.current_price,preu:p.current_price,pct:p.unrealized_pnl_pct,stop:p.stop_loss_price,objectiu:p.take_profit_price,compra:llista.filter(c=>c.s==p.symbol).at(-1)}))};
 }
@@ -148,9 +151,10 @@ function bot(){
  $('accions').innerHTML=`<h2>El que té ara</h2><div class="group">${B.pos.map(p=>{const o=open==p.s,c=p.compra,pos=p.stop&&p.objectiu?Math.max(0,Math.min(100,(p.preu-p.stop)/(p.objectiu-p.stop)*100)):0;
   return `<button class="row" data-p="${p.s}" aria-expanded="${o}"><span class="who">${dot(p.s)}<span style="min-width:0"><b>${nom(p.s)}</b><span class="mu sm">${usd(p.invertit)} invertits</span></span></span><span style="text-align:right">${usd(p.ara)}</span><span class="pill ${p.pct<0?'r':'g'}">${sg(p.pct)} %</span></button>${o?`<div class="more">${c?`<p style="margin:0 0 10px"><b>${c.motiu}</b><br><span class="mu sm">Comprada el ${dia(c.d)}</span></p>${conf(c.conf)}`:'<p class="mu">No queda registre d’aquesta compra.</p>'}${p.stop&&p.objectiu?`<div class="track"><i style="left:${pos}%"></i></div><div class="ends"><span class="dn">Protecció ${usd(p.stop)}</span><span class="up">Objectiu ${usd(p.objectiu)}</span></div>`:''}</div>`:''}`}).join('')}</div>
 `;
+ $('estats').innerHTML=estats();
  $('calendari').innerHTML=calendari();
  $('compres').innerHTML=`<h2>Últimes compres</h2><div class="group">${B.compres.slice(-6).reverse().map(c=>`<div class="more" style="background:none;border-bottom:1px solid var(--l)"><div class="who">${dot(c.s)}<span style="flex:1;min-width:0"><b>${nom(c.s)}</b> <span class="mu sm">${dia(c.d)}</span><br><span class="sm">${c.motiu}</span></span><span style="text-align:right"><b>${usd(c.usd)}</b><br><span class="sm mu">${Math.round(c.conf*100)} % confiança</span></span></div></div>`).join('')}</div>`;
- if(B.ultima)$('accions').insertAdjacentHTML('beforeend',`<p class="mu sm">Última anàlisi: ${B.ultima}. El servidor analitza cada dia a les 16:45 i les 19:30.</p>`);
+ if(B.ultima)$('accions').insertAdjacentHTML('beforeend',`<p class="mu sm">Última anàlisi: ${B.ultima}. El servidor analitza de dilluns a divendres a les 16:45 i les 19:30.</p>`);
  chart($('eq'),dies.map(x=>x[1]),dies.map(x=>dia(x[0])),[],'$');
  if(animat)$('eq').querySelector('.line').style.animation='none';animat=1;
 }
@@ -201,15 +205,31 @@ function calaix(v){$('nav').classList.toggle('on',!!v);$('veil').classList.toggl
 $('veil').onclick=()=>calaix(0);
 const VISTES=['resum','calendari','compres','opo'];
 function vista(){const v=VISTES.includes(location.hash.slice(1))?location.hash.slice(1):'resum';
+ const sh=document.querySelector('.shell');sh.dataset.v=v;sh.classList.toggle('ampla',v=='opo');
  for(const x of VISTES)$(x).hidden=x!=v;for(const x of $('nav').children)x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
  obrir(0);scrollTo(0,0)}
 addEventListener('hashchange',vista);addEventListener('popstate',()=>obrir(0));
 
-/* rellotge: el servidor analitza cada dia a les 10:45 i les 13:30 de Nova York */
+/* estat del servei */
+function estats(){
+ const min=Math.round((Date.now()-new Date(B.vist))/60000),viu=min<60,fa=min<2?'ara mateix':min<120?`fa ${min} min`:min<2880?`fa ${Math.round(min/60)} h`:`fa ${Math.round(min/1440)} dies`;
+ const m=new Date().toISOString().slice(0,7),u=B.us[m],n=550,usat=u&&u.calls>=30?Math.max(1,Math.round(u.usd/u.calls*n)):0;
+ const r=B.srv.renovacio,targeta=(cl,t,v,s)=>`<div class="st ${cl}"><span>${t}</span><b>${v}</b><span class="mu">${s}</span></div>`;
+ return '<h2>Estat</h2>'
+ +targeta(viu?'ok':'ko','Servidor',viu?'Connectat':'No respon',`Última dada ${fa}${viu?'':'. Comprova que estigui pagat i encès.'}`)
+ +targeta('','Renovació del servidor',r?dia(r):'Sense apuntar',r&&B.srv.preu_mes?`${B.srv.preu_mes} € al mes`:'La pàgina no ho pot saber sola.')
+ +targeta(B.credit=='ok'?'ok':'ko','Crèdit de Claude',B.credit=='ok'?'N’hi ha':B.credit=='no'?'Esgotat':'Sense confirmar',`${B.credit=='no'?'Sense recarregar no analitza. ':''}El saldo exacte només es veu a <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">la consola de Claude</a>.`)
+ +targeta('','Claude al mes',usat?`uns ${usat} $`:'entre 4 i 11 $',usat?`Calculat amb la despesa real. Aquest mes: ${u.usd.toFixed(2).replace('.',',')} $.`:'Estimació. Quan torni a analitzar es calcularà amb la despesa real.')
+ +'<div class="st"><span>Estalvi aplicat</span><ul><li>Ni matinades ni caps de setmana</li><li>No pregunta si les normes ja impedeixen comprar</li><li>Motius d’una frase</li></ul></div>';
+}
+
+/* rellotge: el servidor analitza de dilluns a divendres a les 10:45 i les 13:30 de Nova York */
 function rellotge(){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
- const ara=(p.hour%24)*3600+p.minute*60+p.second,h=[38700,48600],seg=(h.find(x=>x>ara)??h[0]+86400)-ara,d=n=>String(n).padStart(2,'0');
- $('rellotge').textContent=`${d(seg/3600|0)}:${d((seg/60|0)%60)}:${d(seg%60)}`;
+ const ara=(p.hour%24)*3600+p.minute*60+p.second,h=[38700,48600],d=n=>String(n).padStart(2,'0');
+ const wd=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})).getDay();let mes=0,x=h.find(x=>x>ara);
+ if(x===undefined||wd==0||wd==6){x=h[0];do mes++;while([0,6].includes((wd+mes)%7))}const seg=mes*86400+x-ara;
+ $('rellotge').textContent=`${seg>=86400?(seg/86400|0)+' d ':''}${d(seg/3600%24|0)}:${d((seg/60|0)%60)}:${d(seg%60)}`;
  $('quan').textContent='Anàlisi a les '+new Date(Date.now()+seg*1000).toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
 }
 

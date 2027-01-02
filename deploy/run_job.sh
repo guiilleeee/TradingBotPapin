@@ -54,6 +54,13 @@ if [ "$JOB" = "cycle" ] && [ "$(date -u +%H)" = "02" ]; then
   exit 0
 fi
 
+# No weekend cycle: NYSE is closed, no buy can be placed and Friday's data has
+# already been analysed, so it only cost API credit.
+if [ "$JOB" = "cycle" ] && [ "$(TZ=America/New_York date +%u)" -ge 6 ]; then
+  echo "[$JOB] weekend cycle disabled; nothing to do."
+  exit 0
+fi
+
 if [ "$PUBLISH" = "1" ]; then
   # Pick up config/code changes pushed since the last run, like a fresh checkout.
   git pull --rebase --quiet || { echo "[$JOB] git pull failed; running on the local copy."; }
@@ -110,7 +117,7 @@ if [ "$JOB" = "cycle" ] || [ "$JOB" = "watch" ]; then
   [ -f signals.csv ] && cp signals.csv docs/signals.csv || true
   cp config.yaml docs/config.yaml
 fi
-for f in positions.json benchmark.json; do
+for f in positions.json benchmark.json claude_usage.json; do
   if [ -f "$f" ]; then
     cp "$f" "docs/$f"
     FILES="$FILES $f docs/$f"
