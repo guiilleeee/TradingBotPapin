@@ -24,3 +24,10 @@ def test_un_preu_que_falla_no_atura_els_altres():
         {"id": "b", "ticker": "BE", "preu": 2, "sentit": "sota"},
     ]
     assert revisar(avisos, [], preu, lambda m: None) == ["b"]
+
+
+def test_la_prova_s_envia_sense_mirar_preus():
+    missatges = []
+    avisos = [{"id": "p", "ticker": "PROVA", "preu": 0, "sentit": "prova"}]
+    assert revisar(avisos, [], None, missatges.append) == ["p"]
+    assert len(missatges) == 1

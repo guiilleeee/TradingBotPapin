@@ -61,11 +61,15 @@ module.exports = async (req, res) => {
         return fi(400, "Falta l’acció o el preu.");
       if (avisos.length >= MAXIM) return fi(400, `Ja n’hi ha ${MAXIM}. Esborra’n algun.`);
       nous = [...avisos, { id: crypto.randomUUID(), ticker: b.ticker, preu, sentit: b.sentit, creat: new Date().toISOString() }];
+    } else if (b.accio === "prova") {
+      // el servidor l'envia a la propera passada, sense mirar cap preu
+      nous = [...avisos.filter((a) => a.sentit !== "prova"), { id: crypto.randomUUID(), ticker: "PROVA", preu: 0, sentit: "prova", creat: new Date().toISOString() }];
     } else if (b.accio === "esborrar") {
       nous = avisos.filter((a) => a.id !== b.id);
     } else return fi(400, "Ordre desconeguda.");
     await desa(cap, nous, sha);
-    return fi(200, b.accio === "crear" ? "Avís creat." : "Avís esborrat.", { avisos: nous });
+    const fet = { crear: "Avís creat.", esborrar: "Avís esborrat.", prova: "Demanada. La del servidor arriba en menys de 15 minuts." };
+    return fi(200, fet[b.accio], { avisos: nous });
   } catch (e) {
     return fi(502, "No s’ha pogut connectar amb GitHub. S’ha de revisar la clau.");
   }

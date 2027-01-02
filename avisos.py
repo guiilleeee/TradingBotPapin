@@ -41,6 +41,10 @@ def revisar(avisos, enviats, preu_de, envia):
         try:
             if avis["id"] in enviats:
                 continue
+            if avis["sentit"] == "prova":
+                envia("Prova: els avisos de preu funcionen")
+                enviats.add(avis["id"])
+                continue
             preu = preu_de(avis["ticker"])
             if preu is None or not complert(avis, preu):
                 continue

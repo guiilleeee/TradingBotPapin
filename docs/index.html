@@ -312,6 +312,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(k.crear)crearAvis(k.crear);
  if(k.treu)demana({accio:'esborrar',id:k.treu},$('am2'));
  if(b.id=='push')activar();
+ if(b.id=='prova')provar();
  if(k.d){D[cur]={...D[cur],v:k.d,why:$('why').value};save();list();det()}
  if('x' in k)history.back();
  if(b.id=='an')analitzar()});
@@ -338,19 +339,30 @@ function crearAvis(des){
  demana({accio:'crear',ticker:t,preu,sentit:preu>=s.preu?'sobre':'sota'},on);
 }
 function pinta(){
- $('al').innerHTML=!AV?'':AV.length?'<div class="group">'+AV.slice().reverse().map(a=>{const s=all.find(x=>x.accio==a.ticker),fet=s&&(a.sentit=='sobre'?s.preu>=a.preu:s.preu<=a.preu);
+ const R=AV&&AV.filter(a=>a.sentit!='prova');
+ $('al').innerHTML=!R?'':R.length?'<div class="group">'+R.slice().reverse().map(a=>{const s=all.find(x=>x.accio==a.ticker),fet=s&&(a.sentit=='sobre'?s.preu>=a.preu:s.preu<=a.preu);
   return `<div class="fav"><span><b>${net(nom(a.ticker))}</b><span class="mu sm">${a.sentit=='sobre'?'Quan pugi a':'Quan baixi a'} ${f(a.preu)}${s?`, ara ${f(s.preu)}`:''}${fet?'. Ja hi és':''}</span></span><button class="link" data-treu="${net(a.id)}">Esborrar</button></div>`}).join('')+'</div>':'<p class="mu">Encara no hi ha cap avís.</p>';
 }
 async function avisos(){
  $('avisos').innerHTML=`<h2>Avisos de preu</h2><p class="mu">Reps una notificació quan l’acció arriba al preu. El servidor ho mira cada 15 minuts.</p>
  <div class="avis"><select id="at" aria-label="Acció">${all.map(s=>`<option value="${net(s.accio)}">${net(nom(s.accio))} (${f(s.preu)})</option>`).join('')}</select><input id="ap2" inputmode="decimal" aria-label="Preu" placeholder="Preu"><button class="primari" data-crear="llista">Crear avís</button><p class="mu sm" id="am2" role="status"></p></div>
- <div id="al"></div><h2>Notificacions en aquest dispositiu</h2><button class="primari" id="push">Activar notificacions</button><p class="mu sm" id="am3" role="status">A l’iPhone, primer: Compartir, «Afegir a la pantalla d’inici», i obre-la des d’allà.</p>`;
+ <div id="al"></div><h2>Notificacions en aquest dispositiu</h2><button class="primari" id="push">Activar notificacions</button> <button class="mesura" id="prova">Provar notificació</button><p class="mu sm" id="am3" role="status">A l’iPhone, primer: Compartir, «Afegir a la pantalla d’inici», i obre-la des d’allà.</p>`;
  pinta();
  try{const r=await fetch(apia()),j=await r.json();if(r.ok){AV=j.avisos;pinta()}else $('am2').textContent=j.missatge}catch(e){}
 }
 const b64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)),c=>c.charCodeAt(0));
 const a64=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
 /* el dispositiu es xifra amb la clau publica del servidor (web_push.py): el repositori es public */
+async function provar(){
+ const on=$('am3');
+ try{
+  if(!('serviceWorker' in navigator)||await Notification.requestPermission()!='granted'){on.textContent='Primer s’han de permetre les notificacions.';return}
+  await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+  if(!await reg.pushManager.getSubscription()){on.textContent='Primer prem «Activar notificacions».';return}
+  await reg.showNotification('Papin',{body:'Aquest mòbil pot mostrar notificacions.',icon:'icon-192x192.png'});
+  await demana({accio:'prova'},on);
+ }catch(e){on.textContent='No s’ha pogut fer la prova en aquest dispositiu.'}
+}
 async function activar(){
  const on=$('am3');
  try{
