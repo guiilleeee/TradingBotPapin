@@ -170,7 +170,7 @@ function espelmes(s){
   $('lgs').innerHTML=`${dh(x.time)}: obre <b>${f(x.open)}</b> màx. <b>${f(x.high)}</b> mín. <b>${f(x.low)}</b> tanca <b>${f(x.close)}</b> <span class="${d<0?'dn':'up'}">${sg(d)} %</span>${x.vol?` volum <b>${x.vol>=1e6?f(x.vol/1e6,1)+' M':f(Math.round(x.vol/1e3))+' mil'}</b>`:''}`};
  ll(D_.at(-1));
  const c=base('accio',$('ch'));if(!c)return;
- const menys=D.lin=='menys',niv=[s.activar??s.comprar,s.stop,s.objectiu].filter(Boolean);
+ const menys=D.lin!='tot',niv=[s.activar??s.comprar,s.stop,s.objectiu].filter(Boolean);
  const k=c.addCandlestickSeries({upColor:'#30d158',downColor:'#ff453a',borderVisible:false,priceLineVisible:false,wickUpColor:'#30d158',wickDownColor:'#ff453a',
   autoscaleInfoProvider:o=>{const r=o();if(r){r.priceRange.minValue=Math.min(r.priceRange.minValue,...niv);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,...niv)}return r}});
  k.setData(D_);
@@ -263,22 +263,22 @@ function list(){
 }
 /* objectiu: prudent = alçada del lateral; recomanat = fins al màxim de 2 anys, com a molt el doble */
 function objectius(s){
- const e=s.activar??s.comprar,p=s.objectiu,alt=(s.setmanal||[]).slice(-104).map(x=>x[2]),mx=alt.length?Math.max(...alt):0,sostre=e+2*(p-e);
- const rec=Math.round(Math.min(Math.max(p,mx),sostre)*100)/100;
- const perque=mx<=p?'Ja queda per sobre del preu més alt dels últims 2 anys, per això no el pujo més.':mx<=sostre?`És el preu més alt dels últims 2 anys (${f(mx)}), on ja es va aturar abans.`:`És el doble de l’alçada del lateral. El màxim de 2 anys (${f(mx)}) queda encara més amunt.`;
+ const e=s.activar??s.comprar,p=s.objectiu,alt=(s.setmanal||[]).slice(-104).map(x=>x[2]),mx=alt.length?Math.max(...alt):0,sostre=e+2*(p-e),minim=e+1.5*(p-e);
+ const rec=Math.round(Math.min(Math.max(minim,mx),sostre)*100)/100;
+ const perque=mx<=minim?'És una vegada i mitja l’alçada del lateral.':mx<=sostre?`És el preu més alt dels últims 2 anys (${f(mx)}), on ja es va aturar abans.`:`És el doble de l’alçada del lateral. El màxim de 2 anys (${f(mx)}) queda encara més amunt.`;
  const d=D[s.accio]||{},mode=d.tpm||'r',meu=d.tp?Math.round(e*(1+d.tp/100)*100)/100:rec;
  return {e,p,rec,meu,mode,perque,tp:mode=='p'?p:mode=='m'?meu:rec};
 }
 function det(){
  const s0=all.find(x=>x.accio==cur),O=s0.objectiu?objectius(s0):null,s=O?{...s0,objectiu:O.tp}:s0,d=D[cur]||{},n=NOTES[cur];
  const ent=s.activar??s.comprar,pc=v=>Math.round((v/ent-1)*1000)/10,lluny=s.limit&&s.preu>s.limit;
- const fi=(col,t,m,v)=>`<tr><td><i style="background:${col}"></i><span>${t}<small>${m}</small></span></td><td>${v}</td></tr>`,menys=D.lin=='menys';
+ const fi=(col,t,m,v)=>`<tr><td><i style="background:${col}"></i><span>${t}<small>${m}</small></span></td><td>${v}</td></tr>`,menys=D.lin!='tot';
  const passa=`${s.caiguda?`Va caure un <b>${s.caiguda} %</b> i des de fa <b>${s.setmanes} setmanes</b> es mou de costat${s.suport?`, entre ${f(s.suport)} i ${f(s.comprar)}`:''}. `:''}Ara val <b>${f(s.preu)}</b>${s.falta>0?`: li falta un <b>${f(s.falta,1)} %</b> per trencar el sostre. Encara no s’ha de comprar`:': ja ha trencat el sostre'}.`;
  $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="dg"><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${Object.entries(RANGS).map(([k,[t]])=>`<button data-r="${k}" aria-pressed="${rang==k}">${t}</button>`).join('')}</div></div>
  <div class="big" style="font-size:38px;margin-top:10px">${f(s.preu)}</div><span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="display:inline-block">${falta(s)}</span>
  <div class="lg" id="lgs"></div><div class="mes-w"><button class="mesura" data-mesura aria-pressed="false">Mesurar</button><span id="mres" role="status"></span></div><div class="gr alt" id="ch"></div>
  <div class="peu"><b>Què vol dir cada línia</b>
- <div class="seg"><button data-lin="menys" aria-pressed="${D.lin=='menys'}">Menys línies</button><button data-lin="tot" aria-pressed="${D.lin!='menys'}">Totes</button></div></div>
+ <div class="seg"><button data-lin="menys" aria-pressed="${D.lin!='tot'}">Menys línies</button><button data-lin="tot" aria-pressed="${D.lin=='tot'}">Més línies</button></div></div>
  <table class="niv lin">${fi('#0a84ff','Comprar (blava)','Si el preu puja fins aquí, ha trencat el sostre: és el moment de comprar.',f(ent))}${!menys&&s.limit?fi('#64d2ff','Límit de compra (blau clar, puntejada)','El màxim que es paga. Si ja és més car, no es compra.',f(s.limit)):''}${fi('#ff453a','Stop de pèrdues (vermella)','Després de comprar, si baixa fins aquí es ven per no perdre més. No és el límit de compra.',`${f(s.stop)} (${sg(pc(s.stop))} %)`)}${s.objectiu?fi('#30d158','Objectiu o take profit (verda)','Si puja fins aquí, es ven i es guarda el guany.',`${f(s.objectiu)} (${sg(pc(s.objectiu))} %)`):''}${!menys&&s.suport?fi('#8e8e93','Suport (grisa, puntejada)','El terra del lateral: on ha parat de baixar moltes vegades.',f(s.suport)):''}${!menys?fi('rgba(255,255,255,.55)','Mitjana de 50 (blanca, corba)','El preu mitjà dels últims 50 períodes. Si el preu va per sobre, la tendència acompanya.',''):''}</table>
  <p class="mu sm" style="margin:0">${menys?'':'Les barres de baix són el volum: com més alta, més gent ha comprat i venut. '}L’etiqueta sense línia és el preu d’ara.</p></div><div class="dd">
  <p style="margin:0 0 14px"><b>Què està passant</b><br>${passa}</p>
