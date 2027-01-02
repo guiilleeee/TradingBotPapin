@@ -84,6 +84,7 @@ body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24
 @media(min-width:1500px){body{font-size:18px}.cols{grid-template-columns:420px minmax(0,1fr);gap:28px}.det{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start;padding:24px}.det .gr.alt{height:clamp(440px,64vh,980px)}.dd>:first-child{margin-top:0}
 nav button{font-size:19px;min-height:54px}.row{padding:16px 18px}.sm,.lg,.clau,.niv,.inv,.chips button,.seg button{font-size:15px}.stats b{font-size:20px}.cal>*{min-height:90px;font-size:15px}.cal b{font-size:18px}}
 .mes-w{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px;margin-top:8px}.mesura{background:var(--c2);border-radius:18px;padding:8px 16px;font-weight:600;font-size:14px}.mesura[aria-pressed=true]{background:#fff;color:#000}#mres b{font-size:20px}
+.niv.lin td:first-child{display:flex;gap:10px;align-items:flex-start}.niv.lin i{flex:none;width:16px;height:4px;border-radius:2px;margin-top:9px}.peu>b{font-size:17px}.tp{margin:0 0 14px}.tp>b{display:block;margin-bottom:6px}.tp label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.tp input{font:inherit;color:#fff;background:var(--c2);border:0;border-radius:10px;padding:10px;width:90px}
 </style><script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
 <div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button><button data-v="avisos">Avisos</button></nav>
@@ -170,26 +171,28 @@ function espelmes(s){
  ll(D_.at(-1));
  const c=base('accio',$('ch'));if(!c)return;
  const menys=D.lin=='menys',niv=[s.activar??s.comprar,s.stop,s.objectiu].filter(Boolean);
- const k=c.addCandlestickSeries({upColor:'#30d158',downColor:'#ff453a',borderVisible:false,wickUpColor:'#30d158',wickDownColor:'#ff453a',
+ const k=c.addCandlestickSeries({upColor:'#30d158',downColor:'#ff453a',borderVisible:false,priceLineVisible:false,wickUpColor:'#30d158',wickDownColor:'#ff453a',
   autoscaleInfoProvider:o=>{const r=o();if(r){r.priceRange.minValue=Math.min(r.priceRange.minValue,...niv);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,...niv)}return r}});
  k.setData(D_);
  if(!menys){
  const v=c.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
  v.setData(D_.map(x=>({time:x.time,value:x.vol,color:x.close>=x.open?'rgba(48,209,88,.35)':'rgba(255,69,58,.35)'})));
  c.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});k.priceScale().applyOptions({scaleMargins:{top:.08,bottom:.2}});
- const m=c.addLineSeries({color:'#9ecbff',lineWidth:1,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});
+ const m=c.addLineSeries({color:'rgba(255,255,255,.55)',lineWidth:1,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});
  let sum=0;m.setData(D_.flatMap((x,i)=>{sum+=x.close;if(i>=50)sum-=D_[i-50].close;return i<49?[]:[{time:x.time,value:sum/50}]}));
  }
- linia(k,s.activar??s.comprar,'#0a84ff','Comprar',0);if(s.limit&&!menys)linia(k,s.limit,'#0a84ff','Límit',1);
- linia(k,s.stop,'#ff453a','Stop',0);if(s.objectiu)linia(k,s.objectiu,'#30d158','Objectiu',0);if(s.suport&&!menys)linia(k,s.suport,'#98989f','Suport',1);
+ linia(k,s.activar??s.comprar,'#0a84ff','Comprar',0);if(s.limit&&!menys)linia(k,s.limit,'#64d2ff','Límit',1);
+ linia(k,s.stop,'#ff453a','Stop',0);if(s.objectiu)linia(k,s.objectiu,'#30d158','Objectiu',0);if(s.suport&&!menys)linia(k,s.suport,'#8e8e93','Suport',1);
  const ajusta=()=>{if(G.accio==c)c.timeScale().setVisibleLogicalRange({from:D_.length-vist.length,to:D_.length+2})};ajusta();requestAnimationFrame(()=>requestAnimationFrame(ajusta));setTimeout(ajusta,200);
  /* regle: dos clics i diu quant puja o baixa d'un punt a l'altre */
  const rg=c.addLineSeries({color:'#fff',lineWidth:2,lineStyle:2,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});
  let A=null,fixat=false;
+ let pintant=false;
  const punt=p=>{if(!p.point||!p.time)return null;const preu=k.coordinateToPrice(p.point.y);return preu>0?{time:p.time,value:preu}:null};
- const pinta=B_=>{const d=(B_.value/A.value-1)*100,[x,y]=A.time<B_.time?[A,B_]:[B_,A],n=Math.abs(D_.findIndex(q=>q.time==B_.time)-D_.findIndex(q=>q.time==A.time));
-  rg.setData(x.time==y.time?[]:[x,y]);
-  $('mres').innerHTML=`<b class="${d<0?'dn':'up'}">${sg(Math.round(d*10)/10)} %</b> de ${f(A.value)} a ${f(B_.value)}<span class="mu">, ${n} ${font=='diari'?'dies de borsa':'setmanes'}</span>`};
+ const pinta=B_=>{if(pintant)return;pintant=true;
+  const d=(B_.value/A.value-1)*100,[x,y]=A.time<B_.time?[A,B_]:[B_,A],n=Math.abs(D_.findIndex(q=>q.time==B_.time)-D_.findIndex(q=>q.time==A.time));
+  $('mres').innerHTML=`<b class="${d<0?'dn':'up'}">${sg(Math.round(d*10)/10)} %</b> de ${f(A.value)} a ${f(B_.value)}<span class="mu">, ${n} ${font=='diari'?'dies de borsa':'setmanes'}</span>${B_.value>(s.activar??s.comprar)?` <button class="link" data-tpm="${B_.value.toFixed(2)}">Fer servir ${f(B_.value)} com a objectiu</button>`:''}`;
+  rg.setData(x.time==y.time?[]:[{...x},{...y}]);setTimeout(()=>pintant=false,0)};
  c.subscribeClick(p=>{if(!mesurant)return;const x=punt(p);if(!x)return;
   if(!A||fixat){A=x;fixat=false;rg.setData([]);$('mres').textContent=`Des de ${f(x.value)}: clica el segon punt.`}else{pinta(x);fixat=true}});
  reinicia=()=>{A=null;fixat=false;rg.setData([]);$('mres').textContent=mesurant?'Clica el primer punt.':''};
@@ -258,22 +261,34 @@ function list(){
  <p class="mu sm" style="margin:8px 0 0">${EXPL[filtre]}</p>
  <div class="group" style="margin-top:12px">${a.length?a.map(fila).join(''):'<p style="padding:14px 16px;margin:0">Encara no en segueixes cap. Obre una acció i prem «Sí».</p>'}</div>`;
 }
+/* objectiu: prudent = alçada del lateral; recomanat = fins al màxim de 2 anys, com a molt el doble */
+function objectius(s){
+ const e=s.activar??s.comprar,p=s.objectiu,alt=(s.setmanal||[]).slice(-104).map(x=>x[2]),mx=alt.length?Math.max(...alt):0,sostre=e+2*(p-e);
+ const rec=Math.round(Math.min(Math.max(p,mx),sostre)*100)/100;
+ const perque=mx<=p?'Ja queda per sobre del preu més alt dels últims 2 anys, per això no el pujo més.':mx<=sostre?`És el preu més alt dels últims 2 anys (${f(mx)}), on ja es va aturar abans.`:`És el doble de l’alçada del lateral. El màxim de 2 anys (${f(mx)}) queda encara més amunt.`;
+ const d=D[s.accio]||{},mode=d.tpm||'r',meu=d.tp?Math.round(e*(1+d.tp/100)*100)/100:rec;
+ return {e,p,rec,meu,mode,perque,tp:mode=='p'?p:mode=='m'?meu:rec};
+}
 function det(){
- const s=all.find(x=>x.accio==cur),d=D[cur]||{},n=NOTES[cur];
+ const s0=all.find(x=>x.accio==cur),O=s0.objectiu?objectius(s0):null,s=O?{...s0,objectiu:O.tp}:s0,d=D[cur]||{},n=NOTES[cur];
  const ent=s.activar??s.comprar,pc=v=>Math.round((v/ent-1)*1000)/10,lluny=s.limit&&s.preu>s.limit;
- const fi=(t,m,v,cl='')=>`<tr><td>${t}<small>${m}</small></td><td class="${cl}">${v}</td></tr>`;
+ const fi=(col,t,m,v)=>`<tr><td><i style="background:${col}"></i><span>${t}<small>${m}</small></span></td><td>${v}</td></tr>`,menys=D.lin=='menys';
+ const passa=`${s.caiguda?`Va caure un <b>${s.caiguda} %</b> i des de fa <b>${s.setmanes} setmanes</b> es mou de costat${s.suport?`, entre ${f(s.suport)} i ${f(s.comprar)}`:''}. `:''}Ara val <b>${f(s.preu)}</b>${s.falta>0?`: li falta un <b>${f(s.falta,1)} %</b> per trencar el sostre. Encara no s’ha de comprar`:': ja ha trencat el sostre'}.`;
  $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="dg"><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${Object.entries(RANGS).map(([k,[t]])=>`<button data-r="${k}" aria-pressed="${rang==k}">${t}</button>`).join('')}</div></div>
  <div class="big" style="font-size:38px;margin-top:10px">${f(s.preu)}</div><span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="display:inline-block">${falta(s)}</span>
  <div class="lg" id="lgs"></div><div class="mes-w"><button class="mesura" data-mesura aria-pressed="false">Mesurar</button><span id="mres" role="status"></span></div><div class="gr alt" id="ch"></div>
- <div class="peu"><div class="clau">${(D.lin=='menys'?[['#0a84ff','Compra'],['#ff453a','Stop'],['#30d158','Objectiu']]:[['#0a84ff','Compra i límit'],['#ff453a','Stop'],['#30d158','Objectiu'],['#98989f','Suport'],['#9ecbff','Mitjana de 50']]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
+ <div class="peu"><b>Què vol dir cada línia</b>
  <div class="seg"><button data-lin="menys" aria-pressed="${D.lin=='menys'}">Menys línies</button><button data-lin="tot" aria-pressed="${D.lin!='menys'}">Totes</button></div></div>
- <p class="mu sm" style="margin:0">Els números de la dreta són els preus de cada línia.${D.lin=='menys'?'':' Les barres de baix són el volum.'}</p></div><div class="dd">
+ <table class="niv lin">${fi('#0a84ff','Comprar (blava)','Si el preu puja fins aquí, ha trencat el sostre: és el moment de comprar.',f(ent))}${!menys&&s.limit?fi('#64d2ff','Límit de compra (blau clar, puntejada)','El màxim que es paga. Si ja és més car, no es compra.',f(s.limit)):''}${fi('#ff453a','Stop de pèrdues (vermella)','Després de comprar, si baixa fins aquí es ven per no perdre més. No és el límit de compra.',`${f(s.stop)} (${sg(pc(s.stop))} %)`)}${s.objectiu?fi('#30d158','Objectiu o take profit (verda)','Si puja fins aquí, es ven i es guarda el guany.',`${f(s.objectiu)} (${sg(pc(s.objectiu))} %)`):''}${!menys&&s.suport?fi('#8e8e93','Suport (grisa, puntejada)','El terra del lateral: on ha parat de baixar moltes vegades.',f(s.suport)):''}${!menys?fi('rgba(255,255,255,.55)','Mitjana de 50 (blanca, corba)','El preu mitjà dels últims 50 períodes. Si el preu va per sobre, la tendència acompanya.',''):''}</table>
+ <p class="mu sm" style="margin:0">${menys?'':'Les barres de baix són el volum: com més alta, més gent ha comprat i venut. '}L’etiqueta sense línia és el preu d’ara.</p></div><div class="dd">
+ <p style="margin:0 0 14px"><b>Què està passant</b><br>${passa}</p>
+ ${O?`<div class="tp"><b>Objectiu</b><div class="seg">${[['p','Prudent'],['r','Recomanat'],['m','El meu']].map(([k,t])=>`<button data-tp="${k}" aria-pressed="${O.mode==k}">${t}</button>`).join('')}</div>
+ ${O.mode=='m'?`<label class="sm">Guany que vull, en % <input id="tpp" inputmode="decimal" value="${String(d.tp??pc(O.rec)).replace('.',',')}"> <button class="primari" data-tpok>Aplicar</button></label>`:''}
+ <p class="mu sm">Prudent: ${f(O.p)} (${sg(pc(O.p))} %). Recomanat: ${f(O.rec)} (${sg(pc(O.rec))} %). ${O.perque} Com més amunt el posis, menys probable és que hi arribi.</p></div>`:''}
  <div class="avis"><label for="ap">Avisa’m quan arribi a</label><input id="ap" inputmode="decimal" value="${String(ent).replace('.',',')}"><button class="primari" data-crear="det">Crear avís</button><p class="mu sm" id="am" role="status"></p></div>
  <a class="obre" href="${inv(cur)}" target="_blank" rel="noopener">Obrir el gràfic a Investing</a>
  ${lluny?'<div class="note">El preu ja ha passat el límit de compra: no s’ha de perseguir. Els nivells queden com a referència.</div>':''}
- <table class="niv">${fi('Compra: preu d’activació (stop)','L’ordre s’activa quan trenca el sostre del lateral',f(ent))}${s.limit?fi('Compra: preu límit','No es paga més d’això',f(s.limit)):''}${fi('Stop de pèrdues','Sota el suport del lateral, com a molt un 12 %',`${f(s.stop)} (${sg(pc(s.stop))} %)`,'dn')}${s.objectiu?fi('Objectiu','L’alçada del lateral sumada al sostre',`${f(s.objectiu)} (${sg(pc(s.objectiu))} %)`,'up'):''}</table>
  <p class="mu sm">Amb 100 € comprats a ${f(ent)}: si salta el stop perds uns ${f(Math.abs(pc(s.stop)),0)} €${s.objectiu?`, i si arriba a l’objectiu guanyes uns ${f(pc(s.objectiu),0)} €`:''}, sense comissions ni salts de preu. Són regles automàtiques del sistema, sense provar amb dades passades; no són un consell d’inversió.</p>
- ${s.caiguda?`<p style="margin:12px 0">Va caure un <b>${s.caiguda} %</b> i fa <b>${s.setmanes} setmanes</b> que es mou de costat.</p>`:''}
  ${n?`<div class="two"><div><b class="up">A favor</b><br>${net(n[0])}</div><div><b class="dn">En contra</b><br>${net(n[1])}</div></div>`:'<p class="mu">Surt pel gràfic. Les notícies i els comptes encara no s’han mirat.</p>'}
  <p style="margin:14px 0 8px"><b>La compraries?</b></p><div class="seg">${['Sí','No'].map(v=>`<button data-d="${v}" aria-pressed="${d.v==v}">${v}</button>`).join('')}</div>
  <textarea id="why" aria-label="Per què" placeholder="Per què?">${(d.why||'').replace(/</g,'&lt;')}</textarea></div>`;
@@ -291,11 +306,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(k.r){rang=k.r;det()}
  if(k.rc!==undefined){rangC=+k.rc;compte()}
  if('mesura' in k){mesurant=!mesurant;b.setAttribute('aria-pressed',mesurant);reinicia()}
+ if(k.tp){D[cur]={...D[cur],tpm:k.tp};save();det()}
+ if(k.tpm||'tpok' in k){const s=all.find(x=>x.accio==cur),e=s.activar??s.comprar,v=k.tpm?Math.round((k.tpm/e-1)*1000)/10:+$('tpp').value.trim().replace(',','.');if(v>0){D[cur]={...D[cur],tpm:'m',tp:v};save();det()}}
  if(k.lin){D.lin=k.lin;save();det()}
  if(k.crear)crearAvis(k.crear);
  if(k.treu)demana({accio:'esborrar',id:k.treu},$('am2'));
  if(b.id=='push')activar();
- if(k.d){D[cur]={v:k.d,why:$('why').value};save();list();det()}
+ if(k.d){D[cur]={...D[cur],v:k.d,why:$('why').value};save();list();det()}
  if('x' in k)history.back();
  if(b.id=='an')analitzar()});
 document.addEventListener('input',e=>{if(e.target.id=='why'){D[cur]={...D[cur],why:e.target.value};save()}});
