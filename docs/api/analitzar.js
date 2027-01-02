@@ -1,9 +1,11 @@
 // Boto "Analitzar ara":
 //  - GH_TOKEN: demana a GitHub que torni a calcular preus i oportunitats.
-//  - ROUTINE_URL + ROUTINE_TOKEN: engega la tasca de Claude Code que mira les noticies.
+//  - ROUTINE_TOKEN: engega la tasca de Claude Code que mira les noticies.
 // Les claus nomes viuen a Vercel, mai a la pagina.
 const FLUX = "https://api.github.com/repos/guiilleeee/TradingBotPapin/actions/workflows/oportunitats.yml";
 const NOTICIES = "https://raw.githubusercontent.com/guiilleeee/TradingBotPapin/main/docs/noticies.json";
+// adreca de la tasca de Claude Code (no es secreta: sense la clau no fa res)
+const TASCA = "https://api.anthropic.com/v1/claude_code/routines/trig_011G2ZHMtFW8GRHXNkqWxqHu/fire";
 const HORES = 6;
 let ultimaEngegada = 0;
 
@@ -34,7 +36,7 @@ async function claude(url, clau) {
   });
   if (!r.ok) {
     ultimaEngegada = 0;
-    return [502, "Claude no ha acceptat l’ordre. S’ha de revisar l’adreça i la clau a Vercel."];
+    return [502, "Claude no ha acceptat l’ordre. S’ha de revisar la clau a Vercel."];
   }
   return [200, "Claude hi treballa. Triga uns 10-15 minuts."];
 }
@@ -43,14 +45,11 @@ module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "https://guiilleeee.github.io");
   const fi = (codi, missatge, mes) => res.status(codi).json({ missatge, ...mes });
   if (req.method !== "POST") return fi(405, "Nomes des del boto.");
-  const { GH_TOKEN, ROUTINE_URL, ROUTINE_TOKEN } = process.env;
-  const url = (ROUTINE_URL || "").trim();
+  const { GH_TOKEN, ROUTINE_TOKEN } = process.env;
+  const url = TASCA;
   const clauRutina = (ROUTINE_TOKEN || "").trim();
-  const rutina = url && clauRutina;
+  const rutina = Boolean(clauRutina);
   if (!GH_TOKEN && !rutina) return fi(501, "El botó encara no està activat: falta la clau a Vercel.");
-  // nomes s'envia la clau a l'adreca d'Anthropic; els valors no es mostren mai
-  if (rutina && !/^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/[\w-]+\/fire$/.test(url))
-    return fi(502, "ROUTINE_URL no és correcta: ha de ser l’adreça sencera de la tasca, acabada en /fire.");
   if (rutina && !/^sk-ant-[\w-]+$/.test(clauRutina))
     return fi(502, "ROUTINE_TOKEN no és correcta: ha de ser només el token, que comença per sk-ant-.");
   try {
