@@ -44,17 +44,25 @@ module.exports = async (req, res) => {
   const fi = (codi, missatge, mes) => res.status(codi).json({ missatge, ...mes });
   if (req.method !== "POST") return fi(405, "Nomes des del boto.");
   const { GH_TOKEN, ROUTINE_URL, ROUTINE_TOKEN } = process.env;
-  const rutina = ROUTINE_URL && ROUTINE_TOKEN;
+  const url = (ROUTINE_URL || "").trim();
+  const clauRutina = (ROUTINE_TOKEN || "").trim();
+  const rutina = url && clauRutina;
   if (!GH_TOKEN && !rutina) return fi(501, "El botó encara no està activat: falta la clau a Vercel.");
+  // nomes s'envia la clau a l'adreca d'Anthropic; els valors no es mostren mai
+  if (rutina && !/^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/[\w-]+\/fire$/.test(url))
+    return fi(502, "ROUTINE_URL no és correcta: ha de ser l’adreça sencera de la tasca, acabada en /fire.");
+  if (rutina && !/^sk-ant-[\w-]+$/.test(clauRutina))
+    return fi(502, "ROUTINE_TOKEN no és correcta: ha de ser només el token, que comença per sk-ant-.");
   try {
     const p = GH_TOKEN ? await preus(GH_TOKEN) : null;
     if (!rutina) return fi(...p);
-    const c = await claude(ROUTINE_URL, ROUTINE_TOKEN);
+    const c = await claude(url, clauRutina);
     if (c[0] === 200) return fi(200, c[1], { claude: true });
     // Claude no, pero els preus si que s'han demanat
     if (p && p[0] === 200) return fi(...p);
     return fi(...c);
   } catch (e) {
+    ultimaEngegada = 0;
     return fi(502, "No s’ha pogut connectar.");
   }
 };
