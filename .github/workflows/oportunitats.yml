@@ -1,0 +1,36 @@
+name: Oportunitats (laterals Europa)
+
+# Nomes descarrega preus i busca el patro. No toca el compte ni compra res,
+# per tant pot tenir horari sense xocar amb el bot del servidor.
+on:
+  schedule:
+    - cron: '0 7 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oportunitats
+
+jobs:
+  analisi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install yfinance pandas
+      - run: python oportunitats/analisi_setmanal.py
+      - run: cp oportunitats/dashboard/setmanal.json docs/setmanal.json
+      - name: Publica
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f docs/setmanal.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: oportunitats [skip ci]"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1
