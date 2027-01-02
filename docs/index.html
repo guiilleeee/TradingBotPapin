@@ -83,6 +83,7 @@ body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24
 @media(min-width:1100px){.w{max-width:2400px;padding-left:32px;padding-right:32px}.shell{grid-template-columns:200px minmax(0,1fr) 300px;gap:32px}.shell.ampla{grid-template-columns:200px minmax(0,1fr)}#resum .gr{height:clamp(320px,46vh,640px)}}
 @media(min-width:1500px){body{font-size:18px}.cols{grid-template-columns:420px minmax(0,1fr);gap:28px}.det{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start;padding:24px}.det .gr.alt{height:clamp(440px,64vh,980px)}.dd>:first-child{margin-top:0}
 nav button{font-size:19px;min-height:54px}.row{padding:16px 18px}.sm,.lg,.clau,.niv,.inv,.chips button,.seg button{font-size:15px}.stats b{font-size:20px}.cal>*{min-height:90px;font-size:15px}.cal b{font-size:18px}}
+.mes-w{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px;margin-top:8px}.mesura{background:var(--c2);border-radius:18px;padding:8px 16px;font-weight:600;font-size:14px}.mesura[aria-pressed=true]{background:#fff;color:#000}#mres b{font-size:20px}
 </style><script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
 <div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button><button data-v="avisos">Avisos</button></nav>
@@ -158,6 +159,7 @@ function compte(){
 }
 
 /* espelmes d'una oportunitat */
+let mesurant=false,reinicia=()=>{};
 const RANGS={'6m':['6 M','diari',126],'1a':['1 A','diari',260],'2a':['2 A','setmanal',104],'5a':['5 A','setmanal',260]};
 function espelmes(s){
  const [, font,n]=RANGS[rang],tot=s[font]||s.setmanal;
@@ -181,7 +183,18 @@ function espelmes(s){
  linia(k,s.activar??s.comprar,'#0a84ff','Comprar',0);if(s.limit&&!menys)linia(k,s.limit,'#0a84ff','Límit',1);
  linia(k,s.stop,'#ff453a','Stop',0);if(s.objectiu)linia(k,s.objectiu,'#30d158','Objectiu',0);if(s.suport&&!menys)linia(k,s.suport,'#98989f','Suport',1);
  const ajusta=()=>{if(G.accio==c)c.timeScale().setVisibleLogicalRange({from:D_.length-vist.length,to:D_.length+2})};ajusta();requestAnimationFrame(()=>requestAnimationFrame(ajusta));setTimeout(ajusta,200);
- c.subscribeCrosshairMove(p=>{const x=p.time&&D_.find(q=>q.time==p.time);ll(x||D_.at(-1))});
+ /* regle: dos clics i diu quant puja o baixa d'un punt a l'altre */
+ const rg=c.addLineSeries({color:'#fff',lineWidth:2,lineStyle:2,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});
+ let A=null,fixat=false;
+ const punt=p=>{if(!p.point||!p.time)return null;const preu=k.coordinateToPrice(p.point.y);return preu>0?{time:p.time,value:preu}:null};
+ const pinta=B_=>{const d=(B_.value/A.value-1)*100,[x,y]=A.time<B_.time?[A,B_]:[B_,A],n=Math.abs(D_.findIndex(q=>q.time==B_.time)-D_.findIndex(q=>q.time==A.time));
+  rg.setData(x.time==y.time?[]:[x,y]);
+  $('mres').innerHTML=`<b class="${d<0?'dn':'up'}">${sg(Math.round(d*10)/10)} %</b> de ${f(A.value)} a ${f(B_.value)}<span class="mu">, ${n} ${font=='diari'?'dies de borsa':'setmanes'}</span>`};
+ c.subscribeClick(p=>{if(!mesurant)return;const x=punt(p);if(!x)return;
+  if(!A||fixat){A=x;fixat=false;rg.setData([]);$('mres').textContent=`Des de ${f(x.value)}: clica el segon punt.`}else{pinta(x);fixat=true}});
+ reinicia=()=>{A=null;fixat=false;rg.setData([]);$('mres').textContent=mesurant?'Clica el primer punt.':''};
+ mesurant=false;
+ c.subscribeCrosshairMove(p=>{const x=p.time&&D_.find(q=>q.time==p.time);ll(x||D_.at(-1));if(mesurant&&A&&!fixat){const y=punt(p);if(y)pinta(y)}});
 }
 const spark=v=>{const a=v.slice(-26),lo=Math.min(...a),hi=Math.max(...a);return `<svg width="90" height="30" viewBox="0 0 90 30" aria-hidden="true"><polyline points="${a.map((q,i)=>(i/(a.length-1)*90).toFixed(1)+','+(28-(q-lo)/(hi-lo||1)*26).toFixed(1)).join(' ')}" fill="none" stroke="${a.at(-1)>=a[0]?'#30d158':'#ff453a'}" stroke-width="1.5"/></svg>`};
 
@@ -251,7 +264,7 @@ function det(){
  const fi=(t,m,v,cl='')=>`<tr><td>${t}<small>${m}</small></td><td class="${cl}">${v}</td></tr>`;
  $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="dg"><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${Object.entries(RANGS).map(([k,[t]])=>`<button data-r="${k}" aria-pressed="${rang==k}">${t}</button>`).join('')}</div></div>
  <div class="big" style="font-size:38px;margin-top:10px">${f(s.preu)}</div><span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="display:inline-block">${falta(s)}</span>
- <div class="lg" id="lgs"></div><div class="gr alt" id="ch"></div>
+ <div class="lg" id="lgs"></div><div class="mes-w"><button class="mesura" data-mesura aria-pressed="false">Mesurar</button><span id="mres" role="status"></span></div><div class="gr alt" id="ch"></div>
  <div class="peu"><div class="clau">${(D.lin=='menys'?[['#0a84ff','Compra'],['#ff453a','Stop'],['#30d158','Objectiu']]:[['#0a84ff','Compra i límit'],['#ff453a','Stop'],['#30d158','Objectiu'],['#98989f','Suport'],['#9ecbff','Mitjana de 50']]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
  <div class="seg"><button data-lin="menys" aria-pressed="${D.lin=='menys'}">Menys línies</button><button data-lin="tot" aria-pressed="${D.lin!='menys'}">Totes</button></div></div>
  <p class="mu sm" style="margin:0">Els números de la dreta són els preus de cada línia.${D.lin=='menys'?'':' Les barres de baix són el volum.'}</p></div><div class="dd">
@@ -277,6 +290,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(k.t){cur=k.t;list();det();if(movil()&&!$('det').classList.contains('on')){history.pushState({full:1},'');obrir(1)}}
  if(k.r){rang=k.r;det()}
  if(k.rc!==undefined){rangC=+k.rc;compte()}
+ if('mesura' in k){mesurant=!mesurant;b.setAttribute('aria-pressed',mesurant);reinicia()}
  if(k.lin){D.lin=k.lin;save();det()}
  if(k.crear)crearAvis(k.crear);
  if(k.treu)demana({accio:'esborrar',id:k.treu},$('am2'));
