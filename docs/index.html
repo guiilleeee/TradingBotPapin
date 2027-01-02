@@ -85,6 +85,13 @@ body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24
 nav button{font-size:19px;min-height:54px}.row{padding:16px 18px}.sm,.lg,.clau,.niv,.inv,.chips button,.seg button{font-size:15px}.stats b{font-size:20px}.cal>*{min-height:90px;font-size:15px}.cal b{font-size:18px}}
 .mes-w{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px;margin-top:8px}.mesura{background:var(--c2);border-radius:18px;padding:8px 16px;font-weight:600;font-size:14px}.mesura[aria-pressed=true]{background:#fff;color:#000}#mres b{font-size:20px}
 .niv.lin td:first-child{display:flex;gap:10px;align-items:flex-start}.niv.lin i{flex:none;width:16px;height:4px;border-radius:2px;margin-top:9px}.peu>b{font-size:17px}.tp{margin:0 0 14px}.tp>b{display:block;margin-bottom:6px}.tp label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.tp input{font:inherit;color:#fff;background:var(--c2);border:0;border-radius:10px;padding:10px;width:90px}
+@media(min-width:861px) and (max-width:1499px){.shell.ampla{grid-template-columns:150px minmax(0,1fr);gap:20px}.shell.ampla .cols{grid-template-columns:270px minmax(0,1fr);gap:18px}.det .gr.alt{height:clamp(420px,68vh,640px)}}
+.primari.gran{min-height:40px;padding:8px 16px;font-size:14px}
+body.ple-on{overflow:hidden}
+.det.ple{position:fixed!important;inset:0!important;z-index:40;margin:0;border-radius:0;overflow:auto;transform:none!important;visibility:visible;transition:none;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding:16px 20px}
+.det.ple>.x{display:none}.det.ple .gr.alt{height:calc(100vh - 230px);min-height:340px}
+.det.ple .dd{display:flex;flex-direction:column;position:sticky;top:0;max-height:calc(100vh - 32px);overflow:auto}.det.ple .dd>*{flex:none}.det.ple .avis{order:-2;margin-top:0}.det.ple .obre{order:-1}
+@media(max-width:860px){.det.ple{display:block;padding:calc(12px + env(safe-area-inset-top)) 12px 24px}.det.ple .gr.alt{height:calc(100dvh - 300px);min-height:300px}.det.ple .dd{position:static;max-height:none}}
 </style><script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
 <div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button><button data-v="avisos">Avisos</button></nav>
@@ -276,7 +283,7 @@ function det(){
  const passa=`${s.caiguda?`Va caure un <b>${s.caiguda} %</b> i des de fa <b>${s.setmanes} setmanes</b> es mou de costat${s.suport?`, entre ${f(s.suport)} i ${f(s.comprar)}`:''}. `:''}Ara val <b>${f(s.preu)}</b>${s.falta>0?`: li falta un <b>${f(s.falta,1)} %</b> per trencar el sostre. Encara no s’ha de comprar`:': ja ha trencat el sostre'}.`;
  $('det').innerHTML=`<button class="x" data-x>Tancar</button><div class="dg"><div class="top"><div><h2 style="margin:0">${nom(cur)}</h2><span class="mu sm">${cur}</span></div><div class="seg">${Object.entries(RANGS).map(([k,[t]])=>`<button data-r="${k}" aria-pressed="${rang==k}">${t}</button>`).join('')}</div></div>
  <div class="big" style="font-size:38px;margin-top:10px">${f(s.preu)}</div><span class="pill ${s.falta<=0?'g':s.falta<2?'b':''}" style="display:inline-block">${falta(s)}</span>
- <div class="lg" id="lgs"></div><div class="mes-w"><button class="mesura" data-mesura aria-pressed="false">Mesurar</button><span id="mres" role="status"></span></div><div class="gr alt" id="ch"></div>
+ <div class="lg" id="lgs"></div><div class="mes-w"><button class="primari gran" data-ple>${ple()?'Sortir de pantalla completa':'Pantalla completa'}</button><button class="mesura" data-mesura aria-pressed="false">Mesurar</button><span id="mres" role="status"></span></div><div class="gr alt" id="ch"></div>
  <div class="peu"><b>Què vol dir cada línia</b>
  <div class="seg"><button data-lin="menys" aria-pressed="${D.lin!='tot'}">Menys línies</button><button data-lin="tot" aria-pressed="${D.lin=='tot'}">Més línies</button></div></div>
  <table class="niv lin">${fi('#0a84ff','Comprar (blava)','Si el preu puja fins aquí, ha trencat el sostre: és el moment de comprar.',f(ent))}${!menys&&s.limit?fi('#64d2ff','Límit de compra (blau clar, puntejada)','El màxim que es paga. Si ja és més car, no es compra.',f(s.limit)):''}${fi('#ff453a','Stop de pèrdues (vermella)','Després de comprar, si baixa fins aquí es ven per no perdre més. No és el límit de compra.',`${f(s.stop)} (${sg(pc(s.stop))} %)`)}${s.objectiu?fi('#30d158','Objectiu o take profit (verda)','Si puja fins aquí, es ven i es guarda el guany.',`${f(s.objectiu)} (${sg(pc(s.objectiu))} %)`):''}${!menys&&s.suport?fi('#8e8e93','Suport (grisa, puntejada)','El terra del lateral: on ha parat de baixar moltes vegades.',f(s.suport)):''}${!menys?fi('rgba(255,255,255,.55)','Mitjana de 50 (blanca, corba)','El preu mitjà dels últims 50 períodes. Si el preu va per sobre, la tendència acompanya.',''):''}</table>
@@ -305,6 +312,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(k.t){cur=k.t;list();det();if(movil()&&!$('det').classList.contains('on')){history.pushState({full:1},'');obrir(1)}}
  if(k.r){rang=k.r;det()}
  if(k.rc!==undefined){rangC=+k.rc;compte()}
+ if('ple' in k)pantalla(!ple());
  if('mesura' in k){mesurant=!mesurant;b.setAttribute('aria-pressed',mesurant);reinicia()}
  if(k.tp){D[cur]={...D[cur],tpm:k.tp};save();det()}
  if(k.tpm||'tpok' in k){const s=all.find(x=>x.accio==cur),e=s.activar??s.comprar,v=k.tpm?Math.round((k.tpm/e-1)*1000)/10:+$('tpp').value.trim().replace(',','.');if(v>0){D[cur]={...D[cur],tpm:'m',tp:v};save();det()}}
@@ -318,6 +326,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id=='an')analitzar()});
 document.addEventListener('input',e=>{if(e.target.id=='why'){D[cur]={...D[cur],why:e.target.value};save()}});
 /* navegació */
+const ple=()=>$('det').classList.contains('ple');
+function pantalla(v){if(v==ple())return;$('det').classList.toggle('ple',v);document.body.classList.toggle('ple-on',v);det();$('det').scrollTop=0;
+ try{if(v)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{})}catch(e){}}
+addEventListener('keydown',e=>{if(e.key=='Escape')pantalla(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&ple())pantalla(false)});
 const movil=()=>matchMedia('(max-width:860px)').matches;
 function obrir(v){$('det').classList.toggle('on',!!v);document.body.classList.toggle('fix',!!v);if(v)$('det').scrollTop=0}
 function calaix(v){$('nav').classList.toggle('on',!!v);$('veil').classList.toggle('on',!!v)}
@@ -383,8 +396,8 @@ const VISTES=['resum','calendari','compres','opo','avisos'];
 function vista(){const v=VISTES.includes(location.hash.slice(1))?location.hash.slice(1):'resum';
  const sh=document.querySelector('.shell');sh.dataset.v=v;sh.classList.toggle('ampla',v=='opo');
  for(const x of VISTES)$(x).hidden=x!=v;if(v=='avisos')avisos();for(const x of $('nav').children)x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
- obrir(0);scrollTo(0,0)}
-addEventListener('hashchange',vista);addEventListener('popstate',()=>obrir(0));
+ pantalla(false);obrir(0);scrollTo(0,0)}
+addEventListener('hashchange',vista);addEventListener('popstate',()=>{pantalla(false);obrir(0)});
 
 /* estat del servei */
 function estats(){
