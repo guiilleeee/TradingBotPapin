@@ -230,7 +230,7 @@ function rellotge(){
  const wd=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})).getDay();let mes=0,x=h.find(x=>x>ara);
  if(x===undefined||wd==0||wd==6){x=h[0];do mes++;while([0,6].includes((wd+mes)%7))}const seg=mes*86400+x-ara;
  $('rellotge').textContent=`${seg>=86400?(seg/86400|0)+' d ':''}${d(seg/3600%24|0)}:${d((seg/60|0)%60)}:${d(seg%60)}`;
- $('quan').textContent='Anàlisi a les '+new Date(Date.now()+seg*1000).toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
+ const prox=new Date(Date.now()+seg*1000);$('quan').textContent='Anàlisi '+(seg>=86400?prox.toLocaleDateString('ca-ES',{timeZone:'Europe/Madrid',weekday:'long'})+' ':'')+'a les '+prox.toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
 }
 
 /* botó Analitzar ara */
