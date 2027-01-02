@@ -65,8 +65,8 @@ body.fix{overflow:hidden}.det{overscroll-behavior:contain;padding-bottom:calc(24
 @media(max-width:370px){#list .row{grid-template-columns:minmax(0,1fr) 40px 84px!important}#list .row svg{width:40px!important}#accions .row{grid-template-columns:minmax(0,1fr) auto 72px!important}.pill{padding:4px 5px}.dot{display:none}header h1{font-size:22px}.tiles{gap:6px}.tile b{font-size:17px}.cal{gap:3px}.cal b{font-size:10px}}
 </style></head><body><div class="w">
 <header><button id="menu" aria-label="Menú">☰</button><h1>Papin</h1><div class="clock"><b id="rellotge">–</b><span id="quan">Pròxima anàlisi</span></div></header>
-<div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="accions">Accions</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button></nav>
-<main><section id="resum"><p class="mu">Carregant les dades…</p></section><section id="accions" hidden></section><section id="calendari" hidden></section><section id="compres" hidden></section>
+<div class="shell"><nav id="nav" aria-label="Apartats"><button data-v="resum">Resum</button><button data-v="calendari">Calendari</button><button data-v="compres">Compres</button><button data-v="opo">Oportunitats</button></nav>
+<main><section id="resum"><div id="inici"><p class="mu">Carregant les dades…</p></div><div id="accions"></div></section><section id="calendari" hidden></section><section id="compres" hidden></section>
 <section id="opo" hidden><p class="mu" id="sub"></p><div class="cols"><div id="list"></div><div class="det" id="det"></div></div></section></main></div>
 <div id="veil"></div>
 </div>
@@ -140,7 +140,7 @@ function calendari(){
 const conf=c=>c?`<div class="ends"><span>Confiança del bot</span><b>${Math.round(c*100)} %</b></div><div class="meter"><i style="width:${c*100}%"></i></div>`:'';
 function bot(){
  const val=dies.at(-1)[1],inv=B.pos.reduce((a,p)=>a+p.ara,0),sota=B.pos.filter(p=>p.stop&&p.preu<p.stop);
- $('resum').innerHTML=`<p class="mu" style="margin:22px 0 0">Valor del compte el ${dia(B.data)}</p><div class="big">${usd(val)}</div><div id="eq"></div>
+ $('inici').innerHTML=`<p class="mu" style="margin:22px 0 0">Valor del compte el ${dia(B.data)}</p><div class="big">${usd(val)}</div><div id="eq"></div>
  <div class="tiles"><div class="tile t1"><span>Invertit ara</span><b>${usd(Math.round(inv))}</b></div><div class="tile t4"><span>Lliure</span><b>${usd(Math.round(val-inv))}</b></div><div class="tile ${B.bot>=B.sp?'t2':'t3'}"><span>Des del 30 de set.</span><b>${sg(B.bot)} %</b><span>La borsa (S&amp;P 500): ${sg(B.sp)} %</span></div></div>
  ${B.fallada?`<div class="note">${B.fallada}</div>`:''}
  ${sota.map(p=>`<div class="note">${nom(p.s)} està per sota del preu de protecció i continua oberta. Comprova-ho a Alpaca.</div>`).join('')}
@@ -150,7 +150,7 @@ function bot(){
 `;
  $('calendari').innerHTML=calendari();
  $('compres').innerHTML=`<h2>Últimes compres</h2><div class="group">${B.compres.slice(-6).reverse().map(c=>`<div class="more" style="background:none;border-bottom:1px solid var(--l)"><div class="who">${dot(c.s)}<span style="flex:1;min-width:0"><b>${nom(c.s)}</b> <span class="mu sm">${dia(c.d)}</span><br><span class="sm">${c.motiu}</span></span><span style="text-align:right"><b>${usd(c.usd)}</b><br><span class="sm mu">${Math.round(c.conf*100)} % confiança</span></span></div></div>`).join('')}</div>`;
- if(B.ultima)$('resum').insertAdjacentHTML('beforeend',`<p class="mu sm">Última anàlisi: ${B.ultima}. El servidor analitza cada dia a les 16:45 i les 19:30.</p>`);
+ if(B.ultima)$('accions').insertAdjacentHTML('beforeend',`<p class="mu sm">Última anàlisi: ${B.ultima}. El servidor analitza cada dia a les 16:45 i les 19:30.</p>`);
  chart($('eq'),dies.map(x=>x[1]),dies.map(x=>dia(x[0])),[],'$');
  if(animat)$('eq').querySelector('.line').style.animation='none';animat=1;
 }
@@ -199,7 +199,7 @@ const movil=()=>matchMedia('(max-width:860px)').matches;
 function obrir(v){$('det').classList.toggle('on',!!v);document.body.classList.toggle('fix',!!v);if(v)$('det').scrollTop=0}
 function calaix(v){$('nav').classList.toggle('on',!!v);$('veil').classList.toggle('on',!!v)}
 $('veil').onclick=()=>calaix(0);
-const VISTES=['resum','accions','calendari','compres','opo'];
+const VISTES=['resum','calendari','compres','opo'];
 function vista(){const v=VISTES.includes(location.hash.slice(1))?location.hash.slice(1):'resum';
  for(const x of VISTES)$(x).hidden=x!=v;for(const x of $('nav').children)x.dataset.v==v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
  obrir(0);scrollTo(0,0)}
